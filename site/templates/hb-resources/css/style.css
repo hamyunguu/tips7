@@ -1,0 +1,2454 @@
+@charset "UTF-8";
+
+/* ••••••••••••••••••••••••••••••••
+© 2008-now Harris Blondman
+All rights reserved
+www.harrisblondman.nl
+•••••••••••••••••••••••••••••••• */
+
+
+/* ! Notes *//*
+================================ */
+/*
+HTML page construction per page type
+
+  LIST            PROJECT         PAGE-MULTICOL   PAGE-SINGLECOL
++ title         + title         x title         x title
+                                + even          x even
+                                x footer        + footer
+  videos        + videos          videos          videos
++ image           image           image           image
+  images        + images        x images        + images
+  spotify       + spotify         spotify         spotify
+  bodier        + bodier        + bodier        + bodier
+                                + labels        x labels
+                                + /even         x /even
+                                + odd           x odd
+  footer          footer        + footer        x footer
+                                + images        x images
+  labels        + labels        + labels        + labels
+                                + /div          x /div
++ odd items
+*/
+
+/*
+Cheat sheet used to calculate positions of menu items for zoetrope effect. Used in CSS and javaScript.
+
+#fix -> 2017-05-02 Order of menu items has changed (and colors correspondingly) but the old order is still kept in certain notes.
+
+Primary Menu
+  | -7      | -6      | -5      | -4      | -3      | -2      | -1      |*|  0      |  1      |  2      |*|  3      |  4      |  5      |  6      |  7      |
+-------------------------------------------------------------------------------------------------------------------------------------------------------------
+  |         |         |         |         |         |         |/////////|*|/////////|/////////|/////////|*|+++++++++|+++++++++|+++++++++|+++++++++|         |
+0 |         |         |         |         |         |         |DESIGN   |*|MUSIC    |ART      |STUDIO   |*|design   |music    |art      |studio   |         |
+  |         |         |         |         |         |         |/////////|*|/////////|/////////|/////////|*|+++++++++|+++++++++|+++++++++|+++++++++|         |
+-------------------------------------------------------------------------------------------------------------------------------------------------------------
+  |         |         |         |         |         |/////////|/////////|*|/////////|/////////|+++++++++|*|+++++++++|+++++++++|+++++++++|         |         |
+1 |         |         |         |         |         |DESIGN   |MUSIC    |*|ART      |STUDIO   |design   |*|music    |art      |studio   |art      |         |
+  |         |         |         |         |         |/////////|/////////|*|/////////|/////////|+++++++++|*|+++++++++|+++++++++|+++++++++|         |         |
+-------------------------------------------------------------------------------------------------------------------------------------------------------------
+  |         |         |         |         |/////////|/////////|/////////|*|/////////|+++++++++|+++++++++|*|+++++++++|+++++++++|         |         |         |
+2 |         |         |         |         |DESIGN   |MUSIC    |ART      |*|STUDIO   |design   |music    |*|art      |studio   |         |         |         |
+  |         |         |         |         |/////////|/////////|/////////|*|/////////|+++++++++|+++++++++|*|+++++++++|+++++++++|         |         |         |
+-------------------------------------------------------------------------------------------------------------------------------------------------------------
+  |         |         |         |/////////|/////////|/////////|/////////|*|+++++++++|+++++++++|+++++++++|*|+++++++++|         |         |         |         |
+3 |         |         |         |DESIGN   |MUSIC    |ART      |STUDIO   |*|design   |music    |art      |*|studio   |         |         |         |         |
+  |         |         |         |/////////|/////////|/////////|/////////|*|+++++++++|+++++++++|+++++++++|*|+++++++++|         |         |         |         |
+-------------------------------------------------------------------------------------------------------------------------------------------------------------
+  |         |         |         |         |         |         |+++++++++|*|+++++++++|+++++++++|+++++++++|*|/////////|/////////|/////////|/////////|         |
+4 |         |         |         |         |         |         |design   |*|music    |art      |studio   |*|DESIGN   |MUSIC    |ART      |STUDIO   |         |
+  |         |         |         |         |         |         |+++++++++|*|+++++++++|+++++++++|+++++++++|*|/////////|/////////|/////////|/////////|         |
+-------------------------------------------------------------------------------------------------------------------------------------------------------------
+  |         |         |         |         |         |+++++++++|+++++++++|*|+++++++++|+++++++++|/////////|*|/////////|/////////|/////////|         |         |
+5 |         |         |         |         |         |design   |music    |*|art      |studio   |DESIGN   |*|MUSIC    |ART      |STUDIO   |         |         |
+  |         |         |         |         |         |+++++++++|+++++++++|*|+++++++++|+++++++++|/////////|*|/////////|/////////|/////////|         |         |
+-------------------------------------------------------------------------------------------------------------------------------------------------------------
+  |         |         |         |         |+++++++++|+++++++++|+++++++++|*|+++++++++|/////////|/////////|*|/////////|/////////|         |         |         |
+6 |         |         |         |         |design   |music    |art      |*|studio   |DESIGN   |MUSIC    |*|ART      |STUDIO   |         |         |         |
+  |         |         |         |         |+++++++++|+++++++++|+++++++++|*|+++++++++|/////////|/////////|*|/////////|/////////|         |         |         |
+-------------------------------------------------------------------------------------------------------------------------------------------------------------
+  |         |         |         |+++++++++|+++++++++|+++++++++|+++++++++|*|/////////|/////////|/////////|*|/////////|         |         |         |         |
+7 |         |         |         |design   |music    |art      |studio   |*|DESIGN   |MUSIC    |STUDIO   |*|ART    . |         |         |         |         |
+  |         |         |         |+++++++++|+++++++++|+++++++++|+++++++++|*|/////////|/////////|/////////|*|/////////|         |         |         |         |
+-------------------------------------------------------------------------------------------------------------------------------------------------------------
+  |         |         |+++++++++|+++++++++|+++++++++|+++++++++|/////////|*|/////////|/////////|/////////|*|         |         |         |         |         |
+8 |         |         |design   |music    |art      |studio   |DESIGN   |*|MUSIC    |STUDIO   |ART    . |*|         |         |         |         |         |
+  |         |         |+++++++++|+++++++++|+++++++++|+++++++++|/////////|*|/////////|/////////|/////////|*|         |         |         |         |         |
+-------------------------------------------------------------------------------------------------------------------------------------------------------------
+  |         |         |         |         |         |         |         |*|/////////|/////////|/////////|*|/////////|+++++++++|+++++++++|+++++++++|+++++++++|
+9 |         |         |         |         |         |         |         |*|DESIGN   |MUSIC    |ART      |*|STUDIO   |design   |music    |art      |studio   |
+  |         |         |         |         |         |         |         |*|/////////|/////////|/////////|*|/////////|+++++++++|+++++++++|+++++++++|+++++++++|
+-------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Secondary Menu
+  | -7      | -6      | -5      | -4      | -3      | -2      | -1      |*|  0      |*|  1      |  2      |  3      |  4      |  5      |  6      |  7      |
+-------------------------------------------------------------------------------------------------------------------------------------------------------------
+  |         |         |         |         |/////////|/////////|/////////|*|/////////|*|+++++++++|+++++++++|+++++++++|+++++++++|         |         |         |
+0 |         |         |         |         |STUDIO   |ART      |MUSIC    |*|DESIGN   |*|studio   |art      |music    |design   |         |         |         |
+  |         |         |         |         |/////////|/////////|/////////|*|/////////|*|+++++++++|+++++++++|+++++++++|+++++++++|         |         |         |
+-------------------------------------------------------------------------------------------------------------------------------------------------------------
+  |         |         |         |         |         |/////////|/////////|*|/////////|*|/////////|+++++++++|+++++++++|+++++++++|+++++++++|         |         |
+1 |         |         |         |         |         |STUDIO   |ART      |*|MUSIC    |*|DESIGN   |studio   |art      |music    |design   |         |         |
+  |         |         |         |         |         |/////////|/////////|*|/////////|*|/////////|+++++++++|+++++++++|+++++++++|+++++++++|         |         |
+-------------------------------------------------------------------------------------------------------------------------------------------------------------
+  |         |         |         |         |         |         |/////////|*|/////////|*|/////////|/////////|+++++++++|+++++++++|+++++++++|+++++++++|         |
+2 |         |         |         |         |         |         |STUDIO   |*|ART      |*|MUSIC    |DESIGN   |studio   |art      |music    |design   |         |
+  |         |         |         |         |         |         |/////////|*|/////////|*|/////////|/////////|+++++++++|+++++++++|+++++++++|+++++++++|         |
+-------------------------------------------------------------------------------------------------------------------------------------------------------------
+  |         |         |         |         |         |         |         |*|/////////|*|/////////|/////////|/////////|+++++++++|+++++++++|+++++++++|+++++++++|
+3 |         |         |         |         |         |         |         |*|STUDIO   |*|ART      |MUSIC    |DESIGN   |studio   |art      |music    |design   |
+  |         |         |         |         |         |         |         |*|/////////|*|/////////|/////////|/////////|+++++++++|+++++++++|+++++++++|+++++++++|
+-------------------------------------------------------------------------------------------------------------------------------------------------------------
+  |/////////|/////////|/////////|/////////|+++++++++|+++++++++|+++++++++|*|+++++++++|*|         |         |         |         |         |         |         |
+4 |STUDIO   |ART      |MUSIC    |DESIGN   |studio   |art      |music    |*|design   |*|         |         |         |         |         |         |         |
+  |/////////|/////////|/////////|/////////|+++++++++|+++++++++|+++++++++|*|+++++++++|*|         |         |         |         |         |         |         |
+-------------------------------------------------------------------------------------------------------------------------------------------------------------
+  |         |/////////|/////////|/////////|/////////|+++++++++|+++++++++|*|+++++++++|*|+++++++++|         |         |         |         |         |         |
+5 |         |STUDIO   |ART      |MUSIC    |DESIGN   |studio   |art      |*|music    |*|design   |         |         |         |         |         |         |
+  |         |/////////|/////////|/////////|/////////|+++++++++|+++++++++|*|+++++++++|*|+++++++++|         |         |         |         |         |         |
+-------------------------------------------------------------------------------------------------------------------------------------------------------------
+  |         |         |/////////|/////////|/////////|/////////|+++++++++|*|+++++++++|*|+++++++++|+++++++++|         |         |         |         |         |
+6 |         |         |STUDIO   |ART      |MUSIC    |DESIGN   |studio   |*|art      |*|music    |design   |         |         |         |         |         |
+  |         |         |/////////|/////////|/////////|/////////|+++++++++|*|+++++++++|*|+++++++++|+++++++++|         |         |         |         |         |
+-------------------------------------------------------------------------------------------------------------------------------------------------------------
+  |         |         |         |/////////|/////////|/////////|/////////|*|+++++++++|*|+++++++++|+++++++++|+++++++++|         |         |         |         |
+7 |         |         |         |STUDIO   |ART      |MUSIC    |DESIGN   |*|studio   |*|art      |music    |design   |         |         |         |         |
+  |         |         |         |/////////|/////////|/////////|/////////|*|+++++++++|*|+++++++++|+++++++++|+++++++++|         |         |         |         |
+-------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------
+  |         |         |         |         |/////////|/////////|/////////|*|/////////|*|+++++++++|+++++++++|+++++++++|+++++++++|         |         |         |
+8 |         |         |         |         |STUDIO   |ART      |MUSIC    |*|DESIGN   |*|studio   |art      |music    |design   |         |         |         |
+  |         |         |         |         |/////////|/////////|/////////|*|/////////|*|+++++++++|+++++++++|+++++++++|+++++++++|         |         |         |
+-------------------------------------------------------------------------------------------------------------------------------------------------------------
+  |         |         |         |/////////|/////////|/////////|/////////|*|+++++++++|*|+++++++++|+++++++++|+++++++++|         |         |         |         |
+9 |         |         |         |STUDIO   |ART      |MUSIC    |DESIGN   |*|studio   |*|art      |music    |design   |         |         |         |         |
+  |         |         |         |/////////|/////////|/////////|/////////|*|+++++++++|*|+++++++++|+++++++++|+++++++++|         |         |         |         |
+-------------------------------------------------------------------------------------------------------------------------------------------------------------
+*/
+
+
+/* ! Development *//*
+================================ */
+/* #note -> CSS was cleaned up by Harry, original unclean version is kept in the css folder. */
+/* #note -> Set css pointer-events for primary menu items so only the links click, and the background lets clicks through to the page below. */
+/* #note -> add keyboard based navigation */
+/* #note -> When the menu is clicked, change the switch-state-position-n class in body, so it's value would be correct when navigating to other items. */
+
+
+/* ! Structure *//*
+================================ */
+body {
+/* #note -> Default, center */
+  width: 100%;
+  margin-right: auto;
+  margin-left: auto;
+  text-align: center;
+}
+
+hr {
+  display: none;
+}
+
+.assistive-text {
+  display: none;
+}
+
+
+#container-main {
+/* #note -> Default, center */
+  width: 100%;
+  margin-right: auto;
+  margin-left: auto;
+  text-align: center;
+}
+
+#header {
+/* #note -> Default, center */
+  width: auto;
+  margin-right: auto;
+  margin-left: auto;
+  text-align: left;
+}
+
+#branding {
+  display: none;
+}
+
+
+.menu-container-secondary {
+/* #note -> Fallback */
+  display: none;
+}
+.flag-fallforward-true .menu-container-secondary {
+/* #note -> Fallback */
+  display: block;
+}
+.menu-container-primary .menu:last-of-type {
+/* #note -> Fallback */
+  display: none;
+}
+.flag-fallforward-true .menu-container-primary .menu:last-of-type {
+/* #note -> Fallback */
+  display: block;
+}
+
+
+.menu-container .menu {
+/* #note -> Fallback */
+  position: relative;
+  z-index: 600;
+}
+.flag-zoetrope-true .menu-container .menu {
+  display: block;
+  position: fixed;
+}
+.flag-zoetrope-true .menu-container-primary .menu {
+  top: 0;
+/* #fix -> Add one pixel to prevent pixel-rounding issue on Edge, where last menu item disappeared. If necessary, more pixels can be added if the problem reoccurs. */
+  width: calc((4 * (100vw / 3)) + 1px);
+}
+.flag-zoetrope-true .menu-container-secondary .menu {
+  top: calc((1.15em / 4) + (1.15em * 0.7) + (1.15em / 4));
+  width: calc(4 * (100vw / 1));
+}
+
+
+.menu-container-primary .menu {
+/* #note -> Corresponding horizontal spacing */
+  padding-top: calc(1.15em / 4);
+}
+.menu-container-primary .menu .menu-item {
+/* #note -> Fallback */
+  float: left;
+/* #note -> Corresponding vertical gutters, menu */
+  width: calc((100vw / 4) - (0.25em / 0.7) - (0.25em / 0.7));
+/* #note -> Corresponding horizontal spacing */
+  padding-top: calc(1.15em / 4);
+/* #note -> Corresponding vertical gutters, menu */
+  padding-right: calc(0.25em / 0.7);
+/* #note -> Corresponding horizontal spacing */
+  padding-bottom: calc(1.15em / 4);
+/* #note -> Corresponding vertical gutters, menu */
+  padding-left: calc(0.25em / 0.7);
+}
+.menu-container-primary .menu .menu-item:first-of-type {
+/* #note -> Fallback */
+  clear: left;
+}
+.menu-container-primary .menu .menu-item:last-of-type {
+/* #note -> Fallback */
+  clear: right;
+}
+.switch-state-position-0 .menu-container-primary .menu .menu-item:nth-child(1), 
+.switch-state-position-1 .menu-container-primary .menu .menu-item:nth-child(2), 
+.switch-state-position-2 .menu-container-primary .menu .menu-item:nth-child(3), 
+.switch-state-position-3 .menu-container-primary .menu .menu-item:nth-child(4), 
+.switch-state-position-4 .menu-container-primary .menu .menu-item:nth-child(1) {
+/* #note -> Fallback */
+/* #note -> Corresponding horizontal spacing */
+  padding-top: 0;
+/* #note -> Corresponding horizontal spacing */
+  padding-bottom: 0;
+}
+
+
+.menu-container .menu .menu-item {
+/* #note -> Menu, ellipsis */
+  overflow: hidden;
+}
+
+
+.flag-zoetrope-true .menu-container .menu .menu-item {
+  display: block;
+}
+.flag-zoetrope-true .menu-container-primary .menu .menu-item {
+  clear: none;
+/* #note -> Corresponding vertical gutters, menu */
+  width: calc((100vw / 3) - (0.25em / 0.7) - (0.25em / 0.7));
+/* #note -> Corresponding horizontal spacing */
+  padding-top: 0;
+/* #note -> Corresponding vertical gutters, menu */
+  padding-left: calc(0.25em / 0.7);
+/* #note -> Corresponding horizontal spacing */
+  padding-bottom: 0;
+/* #note -> Corresponding vertical gutters, menu */
+  padding-right: calc(0.25em / 0.7);
+}
+.flag-zoetrope-true .menu-container-secondary .menu .menu-item {
+  float: right;
+  width: calc((100vw / 1) - 0.25em - 0.25em);
+/* #note -> Corresponding horizontal spacing */
+  padding-top: 0;
+/* #note -> Corresponding vertical gutters, menu */
+  padding-left: 0.25em;
+/* #note -> Corresponding horizontal spacing */
+  padding-bottom: 0;
+/* #note -> Corresponding vertical gutters, menu */
+  padding-right: 0.25em;
+}
+/*
+.flag-zoetrope-true .menu-container-secondary .menu .menu-item a {
+  cursor: text;
+}
+*/
+
+
+/* #loading { */
+.loading {
+/* #note -> Fallback */
+  display: none;
+  position: fixed;
+/* #note -> Default, center */
+  width: auto;
+  margin-right: auto;
+  margin-left: auto;
+  text-align: left;
+}
+.flag-fallforward-true .loading {
+  z-index: 300;
+
+  width: calc((100vw / 1) - 0.25em - 0.25em);
+  height: 100vh;
+/* #note -> Corresponding horizontal spacing */
+  padding-top: calc((1.15em / 4) + (1.15em * 0.7) + (1.15em / 4));
+/* #note -> Corresponding vertical gutters, menu */
+  padding-right: 0.25em;
+/* #note -> Corresponding horizontal spacing */
+  padding-bottom: 0;
+/* #note -> Corresponding vertical gutters, menu */
+  padding-left: 0.25em;
+}
+
+.flag-carrousel-limited-true.flag-carrousel-loading-true .loading {
+  display: block;
+}
+.flag-carrousel-limited-true.flag-carrousel-loading-false .loading {
+  display: none;
+}
+
+.switch-state-position-0.flag-carrousel-limited-true .loading .loading-title, 
+.switch-state-position-1.flag-carrousel-limited-true .loading .loading-title, 
+.switch-state-position-2.flag-carrousel-limited-true .loading .loading-title, 
+.switch-state-position-3.flag-carrousel-limited-true .loading .loading-title {
+/* #note -> Make loading titles invisible, except on direct links to projects. */
+  visibility: hidden;
+}
+.switch-state-position-4.flag-carrousel-limited-true .loading .loading-title {
+/* #note -> Make loading titles invisible, except on direct links to projects. */
+  visibility: visible;
+}
+
+
+/* #note -> Carrousel, the css and js for the limited version of the carrousel are used by every browser, and other brosers then FF and edge use the extended css and js. */
+.container-carrousel {
+  position: fixed;
+  z-index: 400;
+}
+.flag-carrousel-limited-true .container-carrousel {
+  width: 100vw;
+  height: 100vh;
+/* #note -> Carrousel, on Chrome the 3d-parent needs overflow: visible and the 3d-child needs overflow: hidden, on FF and Edge the 3d-parent needs overflow: visible and the 3d-child needs overflow: auto */
+  overflow: visible;
+}
+
+
+.bodier {
+/* #note -> Fallback */
+  display: none;
+/* #note -> Default, center */
+  width: auto;
+  margin-right: auto;
+  margin-left: auto;
+  text-align: left;
+}
+.bodier-0 {
+/* #note -> Fallback */
+  position: relative;
+/* #note -> Corresponding z-index in css and js */
+  z-index: 100;
+}
+.bodier-1, 
+.bodier-2, 
+.bodier-3, 
+.bodier-4 {
+/* #note -> Fallback */
+  position: relative;
+/* #note -> Corresponding z-index in css and js */
+  z-index: 500;
+}
+/* #fix -> 2017-05-02 Order of menu items has changed (and colors correspondingly) but the old order is still kept in certain notes. */
+/*
+.switch-state-position-0 .bodier-projects.bodier-1, 
+.switch-state-position-1 .bodier-projects.bodier-2, 
+.switch-state-position-2 .bodier-projects.bodier-3, 
+.switch-state-position-3 .bodier-page.bodier-4, 
+.switch-state-position-4 .bodier-project.bodier-0 {
+*/
+.switch-state-position-0 .bodier-page.bodier-1, 
+.switch-state-position-1 .bodier-projects.bodier-2, 
+.switch-state-position-2 .bodier-projects.bodier-3, 
+.switch-state-position-3 .bodier-projects.bodier-4, 
+.switch-state-position-4 .bodier-project.bodier-0 {
+/* #note -> Fallback */
+  display: block;
+}
+.flag-fallforward-true .bodier {
+/* #note -> Fallback */
+  display: block;
+}
+
+
+.flag-carrousel-limited-true .bodier-0 {
+  position: absolute;
+}
+.flag-carrousel-limited-true .container-carrousel .bodier-1, 
+.flag-carrousel-limited-true .container-carrousel .bodier-2, 
+.flag-carrousel-limited-true .container-carrousel .bodier-3, 
+.flag-carrousel-limited-true .container-carrousel .bodier-4 {
+  position: absolute;
+  width: 100vw;
+  height: 100vh;
+/* #note -> Carrousel, on Chrome the 3d-parent needs overflow: visible and the 3d-child needs overflow: hidden, on FF and Edge the 3d-parent needs overflow: visible and the 3d-child needs overflow: auto */
+  overflow: auto;
+}
+.flag-carrousel-limited-true.flag-carrousel-extended-true .container-carrousel .bodier-1, 
+.flag-carrousel-limited-true.flag-carrousel-extended-true .container-carrousel .bodier-2, 
+.flag-carrousel-limited-true.flag-carrousel-extended-true .container-carrousel .bodier-3, 
+.flag-carrousel-limited-true.flag-carrousel-extended-true .container-carrousel .bodier-4 {
+/* #note -> Carrousel, on Chrome the 3d-parent needs overflow: visible and the 3d-child needs overflow: hidden, on FF and Edge the 3d-parent needs overflow: visible and the 3d-child needs overflow: auto */
+  overflow: hidden;
+}
+
+.flag-carrousel-limited-true.flag-carrousel-extended-true .container-carrousel .bodier-1 .content, 
+.flag-carrousel-limited-true.flag-carrousel-extended-true .container-carrousel .bodier-2 .content, 
+.flag-carrousel-limited-true.flag-carrousel-extended-true .container-carrousel .bodier-3 .content, 
+.flag-carrousel-limited-true.flag-carrousel-extended-true .container-carrousel .bodier-4 .content {
+/* #note -> Carrousel, on other browsers then FF and Edge, scroll needs to be added to the subelement of 3d-child */
+  width: auto;
+  height: 100vh;
+  overflow: auto;
+}
+
+
+.bodier .close {
+/* #note -> Fallback */
+  float: right;
+  clear: left;
+/* #note -> Corresponding vertical gutters, menu */
+  width: calc((100vw / 3) - 0.25em - 0.25em);
+/* #note -> Corresponding horizontal spacing */
+  padding-top: calc(1.15em / 4);
+/* #note -> Corresponding vertical gutters, menu */
+  padding-right: 0.25em;
+/* #note -> Corresponding horizontal spacing */
+  padding-bottom: calc(1.15em / 4);
+/* #note -> Corresponding vertical gutters, menu */
+  padding-left: 0.25em;
+}
+.bodier .previous {
+/* #note -> Fallback */
+  float: left;
+  clear: left;
+/* #note -> Corresponding vertical gutters, menu */
+  width: calc((100vw / 3) - 0.25em - 0.25em);
+/* #note -> Corresponding horizontal spacing */
+  padding-top: calc(1.15em / 4);
+/* #note -> Corresponding vertical gutters, menu */
+  padding-right: 0.25em;
+/* #note -> Corresponding horizontal spacing */
+  padding-bottom: calc(1.15em / 4);
+/* #note -> Corresponding vertical gutters, menu */
+  padding-left: 0.25em;
+}
+.bodier .next {
+/* #note -> Fallback */
+  float: left;
+  clear: none;
+/* #note -> Corresponding vertical gutters, menu */
+  width: calc((100vw / 3) - 0.25em - 0.25em);
+/* #note -> Corresponding horizontal spacing */
+  padding-top: calc(1.15em / 4);
+/* #note -> Corresponding vertical gutters, menu */
+  padding-right: 0.25em;
+/* #note -> Corresponding horizontal spacing */
+  padding-bottom: calc(1.15em / 4);
+/* #note -> Corresponding vertical gutters, menu */
+  padding-left: 0.25em;
+}
+.bodier-page .close, 
+.bodier-page .previous, 
+.bodier-page .next {
+/* #note -> Columns */
+  display: none;
+}
+
+.flag-zoetrope-true .bodier .close {
+  position: fixed;
+  top: calc((1.15em / 4) + (1.15em * 0.7) + (1.15em / 4));
+  right: 0;
+  z-index: 200;
+  float: none;
+  clear: both;
+/* #note -> Corresponding vertical gutters, menu */
+  width: auto;
+/* #note -> Corresponding horizontal spacing */
+  padding-top: 0;
+/* #note -> Corresponding horizontal spacing */
+  padding-bottom: 0;
+/* #note -> Corresponding vertical gutters, menu */
+  padding-left: 0;
+}
+.flag-zoetrope-true .bodier .previous {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  z-index: 200;
+  float: none;
+  clear: both;
+/* #note -> Corresponding vertical gutters, menu */
+  width: auto;
+/* #note -> Corresponding horizontal spacing */
+  padding-top: 0;
+/* #note -> Corresponding vertical gutters, menu */
+  padding-right: 0;
+/* #note -> Corresponding horizontal spacing */
+  padding-bottom: calc(1.15em / 4);
+/* #note -> Corresponding vertical gutters, menu */
+  padding-left: calc(0.25em / 2);
+}
+.flag-zoetrope-true .bodier .next {
+  position: fixed;
+  bottom: 0;
+  right: 0;
+  z-index: 200;
+  float: none;
+  clear: both;
+/* #note -> Corresponding vertical gutters, menu */
+  width: auto;
+/* #note -> Corresponding horizontal spacing */
+  padding-top: 0;
+/* #note -> Corresponding vertical gutters, menu */
+  padding-right: calc(0.25em / 2);
+/* #note -> Corresponding horizontal spacing */
+  padding-bottom: calc(1.15em / 4);
+/* #note -> Corresponding vertical gutters, menu */
+  padding-left: 0;
+}
+
+
+.content-projects .column .entry-introduction p.p-small {
+/* #note -> Columns */
+  width: calc(((75vw - 0.5em) / 2) - 0.5em - 0.5em - 0.5em);
+  padding-top: calc(1.15em / 0.7);
+}
+
+
+.entry-header {
+/* #note -> Titles, videos, images, spotify */
+  text-align: center;
+}
+.entry-header h2 {
+/* #note -> Titles, videos, images, spotify */
+  width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+  text-align: left;
+}
+.entry-videos figure, 
+.entry-images figure, 
+.entry-spotifies figure {
+/* #note -> Titles, videos, images, spotify */
+  text-align: center;
+}
+.entry-videos figure video, 
+.entry-videos figure figcaption, 
+.entry-images figure img, 
+.entry-images figure figcaption, 
+.entry-spotifies figure iframe {
+/* #note -> Titles, videos, images, spotify */
+  width: 100%;
+  height: auto;
+  margin-left: auto;
+  margin-right: auto;
+  text-align: left;
+}
+
+
+.flag-carrousel-limited-true .content-project .entry-header span {
+/* #note -> Make loading titles invisible, except on direct links to projects. */
+  visibility: hidden;
+}
+
+
+.content-projects {
+/* #note -> Columns */
+/* #note -> Corresponding vertical gutters, bodier */
+  width: calc(100vw - 0.5em - 0.5em);
+  overflow: hidden;
+/* #note -> Corresponding horizontal spacing */
+  padding-top: 1.15em;
+/* #note -> Corresponding vertical gutters, bodier */
+  padding-right: 0.5em;
+/* #note -> Corresponding horizontal spacing */
+  padding-bottom: 1.15em;
+/* #note -> Corresponding vertical gutters, bodier */
+  padding-left: 0.5em;
+}
+.flag-fallforward-true .content-projects {
+/* #note -> Corresponding horizontal spacing */
+  padding-top: 0;
+/* #note -> Corresponding horizontal spacing */
+  padding-bottom: 0;
+}
+.flag-fallforward-true .content-projects .column {
+/* #note -> Corresponding horizontal spacing */
+  padding-top: calc(1.15em + (1.15em / 4) + (1.15em * 0.7) + (1.15em / 4) + (1.15em / 4));
+/* #note -> Corresponding horizontal spacing */
+  padding-bottom: calc(4 * 1.15em);
+}
+.content-projects .column {
+/* #note -> Columns */
+  float: left;
+/* #note -> Corresponding vertical gutters, bodier */
+/* #fix -> 2017-05-02 Change width attribute to prevent column layout from collapsing when scrollbars are always displayed. */
+/*   width: calc(50vw - 0.5em); */
+  width: 50%;
+  overflow: hidden;
+}
+.content-projects .column .entry {
+/* #note -> Corresponding horizontal spacing */
+  padding-bottom: 1.15em;
+}
+.content-projects .column .entry-header a {
+  display: block;
+/* #note -> Corresponding horizontal spacing */
+  padding-bottom: calc(1.15em / 5);
+}
+.content-projects .column.column-evenodd .entry-header, 
+.content-projects .column.column-odd .entry-header, 
+.content-projects .column.column-evenodd .entry-bodier, 
+.content-projects .column.column-odd .entry-bodier, 
+.content-projects .column.column-evenodd .entry-images, 
+.content-projects .column.column-odd .entry-images {
+/* #note -> Corresponding vertical gutters, bodier */
+  padding-left: 0.5em;
+/* #note -> Corresponding vertical gutters, bodier */
+  padding-right: 0.5em;
+}
+.content-projects .column .entry-images {
+  text-align: center;
+}
+.content-projects .column .entry-images a {
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+}
+.content-projects .column.column-odd .entry-introduction {
+/* #note -> Columns */
+  display: none;
+}
+.content-projects .column.column-evenodd .entry-odd {
+/* #note -> Columns */
+  display: none;
+}
+
+
+.content-project .entry {
+/* #note -> Columns */
+/* #note -> Corresponding vertical gutters, bodier */
+  width: calc(100vw - 0.5em - 0.5em);
+  overflow: hidden;
+/* #note -> Corresponding horizontal spacing */
+  padding-top: 1.15em;
+/* #note -> Corresponding vertical gutters, bodier */
+  padding-right: 0.5em;
+/* #note -> Corresponding horizontal spacing */
+  padding-bottom: 1.15em;
+/* #note -> Corresponding vertical gutters, bodier */
+  padding-left: 0.5em;
+}
+.flag-fallforward-true .content-project .entry {
+/* #note -> Corresponding horizontal spacing */
+  padding-top: calc(1.15em + (1.15em / 4) + (1.15em * 0.7) + (1.15em / 4) + (1.15em / 4));
+/* #note -> Corresponding horizontal spacing */
+  padding-bottom: calc(4 * 1.15em);
+}
+.content-project .entry-header {
+/* #note -> Corresponding horizontal spacing */
+  padding-bottom: 1.15em;
+}
+.flag-carrousel-limited-true .content-project .entry-header {
+  position: fixed;
+  top: calc((1.15em / 4) + (1.15em * 0.7) + (1.15em / 4));
+  left: 0.25em;
+  z-index: 150;
+  padding-bottom: 0;
+}
+.content-project .entry-videos, 
+.content-project .entry-images, 
+.content-project .entry-spotifies {
+/* #note -> Corresponding vertical gutters, bodier */
+  width: calc(100vw - 0.5em - 0.5em - 0.5em - 0.5em);
+  overflow: hidden;
+/* #note -> Corresponding vertical gutters, bodier */
+  padding-left: 0.5em;
+/* #note -> Corresponding vertical gutters, bodier */
+  padding-right: 0.5em;
+}
+.content-project .entry-videos figure, 
+.content-project .entry-images figure, 
+.content-project .entry-spotifies figure {
+/* #note -> Columns */
+  float: none;
+  clear: both;
+/* #note -> Corresponding vertical gutters, bodier */
+  width: calc(100vw - 0.5em - 0.5em - 0.5em - 0.5em);
+  overflow: hidden;
+/* #note -> Corresponding horizontal spacing */
+  padding-bottom: 1.15em;
+}
+.content-project .entry-images figure.half-width.half-first.half-next {
+/* #note -> Columns */
+  float: left;
+  clear: left;
+/* #note -> Corresponding vertical gutters, bodier */
+  width: calc(50vw - 0.5em - 0.5em - 0.5em);
+  overflow: hidden;
+/* #note -> Corresponding vertical gutters, bodier */
+  padding-right: 0.5em;
+} 
+.content-project .entry-images figure.half-width.half-second.half-previous {
+/* #note -> Columns */
+  float: left;
+  clear: right;
+/* #note -> Corresponding vertical gutters, bodier */
+  width: calc(50vw - 0.5em - 0.5em - 0.5em);
+  overflow: hidden;
+/* #note -> Corresponding vertical gutters, bodier */
+  padding-left: 0.5em;
+}
+.content-project .entry-videos figure video, 
+.content-project .entry-videos figure figcaption {
+/* #note -> Columns */
+/* #note -> Corresponding vertical gutters, bodier */
+/* #fix -> 2017-05-02 Change width of videos and iframes to 100%. */
+/*   width: calc(50vw - 0.5em - 0.5em - 0.5em); */
+  width: calc(100vw - 0.5em - 0.5em - 0.5em - 0.5em);
+  height: auto;
+}
+.content-project .entry-videos figure figcaption p {
+/* #note -> Corresponding horizontal spacing */
+  padding-top: calc(1.15em / 5);
+}
+/*
+.content-project .entry-images figure img, 
+.content-project .entry-images figure figcaption {
+*/
+/* #note -> Image dimensions (width, height, min-width, min-height, max-width, max-height) are set inline and can't be overridden.  */
+/* } */
+.content-project .entry-images figure.half-width.half-first.half-next img, 
+.content-project .entry-images figure.half-width.half-first.half-next figcaption {
+/* #note -> Titles, videos, images, spotify */
+  margin-right: 0;
+}
+.content-project .entry-images figure.half-width.half-second.half-previous img, 
+.content-project .entry-images figure.half-width.half-second.half-previous figcaption {
+/* #note -> Titles, videos, images, spotify */
+  margin-left: 0;
+}
+.content-project .entry-images figure figcaption p {
+/* #note -> Corresponding horizontal spacing */
+  padding-top: calc(1.15em / 5);
+}
+.content-project .entry-spotifies figure iframe {
+/* #note -> Columns */
+/* #note -> Corresponding vertical gutters, bodier */
+/* #fix -> 2017-05-02 Change width of videos and iframes to 100%. */
+/*   width: calc(50vw - 0.5em - 0.5em - 0.5em); */
+  width: calc(100vw - 0.5em - 0.5em - 0.5em - 0.5em);
+  height: 300px;
+}
+.content-project .entry-bodier {
+/* #note -> Columns */
+  float: left;
+  clear: left;
+/* #note -> Corresponding vertical gutters, bodier */
+  width: calc(50vw - 0.5em - 0.5em - 0.5em);
+  overflow: hidden;
+/* #note -> Corresponding vertical gutters, bodier */
+  padding-right: 0.5em;
+/* #note -> Corresponding horizontal spacing */
+  padding-bottom: 1.15em;
+/* #note -> Corresponding vertical gutters, bodier */
+  padding-left: 0.5em;
+}
+.content-project .entry-labels {
+/* #note -> Columns */
+  float: left;
+  clear: right;
+/* #note -> Corresponding vertical gutters, bodier */
+  width: calc(((50vw - 0.5em) / 2) - 0.5em - 0.5em);
+  overflow: hidden;
+/* #note -> Corresponding horizontal spacing */
+  padding-top: calc(1.15em / 4);
+/* #note -> Corresponding vertical gutters, bodier */
+  padding-right: 0.5em;
+/* #note -> Corresponding horizontal spacing */
+  padding-bottom: 1.15em;
+/* #note -> Corresponding vertical gutters, bodier */
+  padding-left: 0.5em;
+}
+.content-project .entry-labels .labels p {
+/* #note -> Corresponding horizontal spacing */
+  padding-bottom: 1.15em;
+}
+.content-project .entry-labels .labels:last-of-type p:last-of-type {
+/* #note -> Corresponding horizontal spacing */
+  padding-bottom: 0;
+}
+
+
+.content-page {
+/* #note -> Columns */
+/* #note -> Corresponding vertical gutters, bodier */
+  width: calc(100vw - 0.5em - 0.5em);
+  overflow: hidden;
+/* #note -> Corresponding horizontal spacing */
+  padding-top: 1.15em;
+/* #note -> Corresponding vertical gutters, bodier */
+  padding-right: 0.5em;
+/* #note -> Corresponding horizontal spacing */
+  padding-bottom: 1.15em;
+/* #note -> Corresponding vertical gutters, bodier */
+  padding-left: 0.5em;
+}
+.flag-fallforward-true .content-page {
+/* #note -> Corresponding horizontal spacing */
+  padding-top: 0;
+/* #note -> Corresponding horizontal spacing */
+  padding-bottom: 0;
+}
+.flag-fallforward-true .content-page .column {
+/* #note -> Corresponding horizontal spacing */
+  padding-top: calc(1.15em + (1.15em / 4) + (1.15em * 0.7) + (1.15em / 4) + (1.15em / 4));
+/* #note -> Corresponding horizontal spacing */
+  padding-bottom: calc(4 * 1.15em);
+}
+.content-page .column {
+/* #note -> Columns */
+  float: left;
+/* #note -> Corresponding vertical gutters, bodier */
+/* #fix -> 2017-05-02 Change width attribute to prevent column layout from collapsing when scrollbars are always displayed. */
+/*   width: calc(50vw - 0.5em); */
+  width: 50%;
+  overflow: hidden;
+}
+.content-page .entry-header {
+/* #note -> Columns */
+  display: none;
+}
+.content-page .column .entry-bodier {
+/* #note -> Columns */
+/* #note -> Corresponding vertical gutters, bodier */
+  padding-right: 0.5em;
+/* #note -> Corresponding horizontal spacing */
+  padding-bottom: 1.15em;
+/* #note -> Corresponding vertical gutters, bodier */
+  padding-left: 0.5em;
+}
+.content-page .column .entry-footer {
+/* #note -> Columns */
+/* #note -> Corresponding vertical gutters, bodier */
+  width: calc(((75vw - 0.5em) / 2) - 0.5em - 0.5em);
+  overflow: hidden;
+/* #note -> Corresponding vertical gutters, bodier */
+  padding-top: calc(1.15em / 4);
+/* #note -> Corresponding vertical gutters, bodier */
+  padding-left: 0.5em;
+/* #note -> Corresponding horizontal spacing */
+  padding-bottom: 1.15em;
+/* #note -> Corresponding vertical gutters, bodier */
+  padding-right: 0.5em;
+}
+.content-page .column .entry-images {
+/* #note -> Columns */
+/* #note -> Corresponding vertical gutters, bodier */
+  padding-right: 0.5em;
+/* #note -> Corresponding vertical gutters, bodier */
+  padding-left: 0.5em;
+}
+.content-page .column.column-even .entry-footer, 
+.content-page .column.column-even .entry-images {
+/* #note -> Columns */
+  display: none;
+}
+.content-page .column .entry-footer p {
+/* #note -> Corresponding horizontal spacing */
+  padding-bottom: 1.15em;
+}
+.content-page .column .entry-footer p:last-of-type {
+/* #note -> Corresponding horizontal spacing */
+  padding-bottom: 0;
+}
+.content-page .column .entry-images figure {
+/* #note -> Columns */
+  display: none;
+/* #note -> Corresponding horizontal spacing */
+  padding-bottom: 1.15em;
+}
+.content-page .column .entry-images figure:first-of-type {
+/* #note -> Columns */
+  display: block;
+}
+.content-page .column .entry-images figure {
+/* #note -> Corresponding horizontal spacing */
+  padding-bottom: 1.15em;
+}
+.content-page .column .entry-images figure figcaption p {
+/* #note -> Columns */
+  display: none;
+/* #note -> Corresponding horizontal spacing */
+  padding-top: calc(1.15em / 5);
+}
+.content-page .column .entry-labels {
+/* #note -> Columns */
+  width: calc(50vw - 0.5em);
+  overflow: hidden;
+}
+.content-page .column .entry-labels .labels {
+/* #note -> Columns */
+  float: left;
+/* #note -> Corresponding vertical gutters, bodier */
+  width: calc(((50vw - 0.5em) / 2) - 0.5em - 0.5em);
+  overflow: hidden;
+/* #note -> Corresponding vertical gutters, bodier */
+  padding-right: 0.5em;
+/* #note -> Corresponding horizontal spacing */
+  padding-bottom: 1.15em;
+/* #note -> Corresponding vertical gutters, bodier */
+  padding-left: 0.5em;
+}
+.content-page .column .entry-labels .labels p {
+/* #note -> Corresponding horizontal spacing */
+  padding-bottom: 1.15em;
+}
+.content-page .column .entry-labels .labels p:last-of-type {
+/* #note -> Corresponding horizontal spacing */
+  padding-bottom: 0;
+}
+.content-page .column.column-even .entry-labels .labels-5, 
+.content-page .column.column-even .entry-labels .labels-6 {
+/* #note -> Columns */
+  display: none;
+}
+.content-page .column.column-odd .entry-labels .labels-3, 
+.content-page .column.column-odd .entry-labels .labels-4 {
+/* #note -> Columns */
+  display: none;
+}
+
+
+#footer {
+  display: none;
+
+/* #note -> Default, center */
+  width: auto;
+  margin-right: auto;
+  margin-left: auto;
+  text-align: left;
+}
+
+
+span.nobr {
+  white-space: nowrap;
+}
+
+
+/* ! Manipulation *//*
+================================ */
+img, 
+video, 
+iframe {
+  -webkit-transition: background-color 2s ease-in-out;
+  -moz-transition: background-color 2s ease-in-out;
+  -o-transition: background-color 2s ease-in-out;
+  -ms-transition: background-color 2s ease-in-out;
+  transition: background-color 2s ease-in-out;
+}
+
+a { 
+  -webkit-transition: color 1s ease-in-out;
+  -moz-transition: color 1s ease-in-out;
+  -o-transition: color 1s ease-in-out;
+  -ms-transition: color 1s ease-in-out;
+  transition: color 1s ease-in-out;
+}
+a:hover { 
+  -webkit-transition: color 0.5s ease-in-out;
+  -moz-transition: color 0.5s ease-in-out;
+  -o-transition: color 0.5s ease-in-out;
+  -ms-transition: color 0.5s ease-in-out;
+  transition: color 0.5s ease-in-out;
+}
+
+.flag-zoetrope-true .menu-container-primary .menu:first-of-type {
+/* #fix -> 2017-04-25 Move menu using transform instead of left. */
+/*   left: calc(-1 * (100vw / 3)); */
+  transform: translate3d(calc(-1 * (100vw / 3)), 0, 0);
+}
+.flag-zoetrope-true .menu-container-primary .menu:last-of-type {
+/* #fix -> 2017-04-25 Move menu using transform instead of left. */
+/*   left: calc(3 * (100vw / 3)); */
+  transform: translate3d(calc(3 * (100vw / 3)), 0, 0);
+}
+.flag-zoetrope-true.switch-zoetrope-position-primary-0 .menu-container-primary .menu:first-of-type {
+/* #fix -> 2017-04-25 Move menu using transform instead of left. */
+/*   left: calc(-1 * (100vw / 3)); */
+  transform: translate3d(calc(-1 * (100vw / 3)), 0, 0);
+}
+.flag-zoetrope-true.switch-zoetrope-position-primary-0 .menu-container-primary .menu:last-of-type {
+/* #fix -> 2017-04-25 Move menu using transform instead of left. */
+/*   left: calc(3 * (100vw / 3)); */
+  transform: translate3d(calc(3 * (100vw / 3)), 0, 0);
+}
+.flag-zoetrope-true.switch-zoetrope-position-primary-1 .menu-container-primary .menu:first-of-type {
+/* #fix -> 2017-04-25 Move menu using transform instead of left. */
+/*   left: calc(-2 * (100vw / 3)); */
+  transform: translate3d(calc(-2 * (100vw / 3)), 0, 0);
+}
+.flag-zoetrope-true.switch-zoetrope-position-primary-1 .menu-container-primary .menu:last-of-type {
+/* #fix -> 2017-04-25 Move menu using transform instead of left. */
+/*   left: calc(2 * (100vw / 3)); */
+  transform: translate3d(calc(2 * (100vw / 3)), 0, 0);
+}
+.flag-zoetrope-true.switch-zoetrope-position-primary-2 .menu-container-primary .menu:first-of-type {
+/* #fix -> 2017-04-25 Move menu using transform instead of left. */
+/*   left: calc(-3 * (100vw / 3)); */
+  transform: translate3d(calc(-3 * (100vw / 3)), 0, 0);
+}
+.flag-zoetrope-true.switch-zoetrope-position-primary-2 .menu-container-primary .menu:last-of-type {
+/* #fix -> 2017-04-25 Move menu using transform instead of left. */
+/*   left: calc(1 * (100vw / 3)); */
+  transform: translate3d(calc(1 * (100vw / 3)), 0, 0);
+}
+.flag-zoetrope-true.switch-zoetrope-position-primary-3 .menu-container-primary .menu:first-of-type {
+/* #fix -> 2017-04-25 Move menu using transform instead of left. */
+/*   left: calc(-4 * (100vw / 3)); */
+  transform: translate3d(calc(-4 * (100vw / 3)), 0, 0);
+}
+.flag-zoetrope-true.switch-zoetrope-position-primary-3 .menu-container-primary .menu:last-of-type {
+/* #fix -> 2017-04-25 Move menu using transform instead of left. */
+/*   left: calc(0 * (100vw / 3)); */
+  transform: translate3d(calc(0 * (100vw / 3)), 0, 0);
+}
+.flag-zoetrope-true.switch-zoetrope-position-primary-4 .menu-container-primary .menu:first-of-type {
+/* #fix -> 2017-04-25 Move menu using transform instead of left. */
+/*   left: calc(3 * (100vw / 3)); */
+  transform: translate3d(calc(3 * (100vw / 3)), 0, 0);
+}
+.flag-zoetrope-true.switch-zoetrope-position-primary-4 .menu-container-primary .menu:last-of-type {
+/* #fix -> 2017-04-25 Move menu using transform instead of left. */
+/*   left: calc(-1 * (100vw / 3)); */
+  transform: translate3d(calc(-1 * (100vw / 3)), 0, 0);
+}
+.flag-zoetrope-true.switch-zoetrope-position-primary-5 .menu-container-primary .menu:first-of-type {
+/* #fix -> 2017-04-25 Move menu using transform instead of left. */
+/*   left: calc(2 * (100vw / 3)); */
+  transform: translate3d(calc(2 * (100vw / 3)), 0, 0);
+}
+.flag-zoetrope-true.switch-zoetrope-position-primary-5 .menu-container-primary .menu:last-of-type {
+/* #fix -> 2017-04-25 Move menu using transform instead of left. */
+/*   left: calc(-2 * (100vw / 3)); */
+  transform: translate3d(calc(-2 * (100vw / 3)), 0, 0);
+}
+.flag-zoetrope-true.switch-zoetrope-position-primary-6 .menu-container-primary .menu:first-of-type {
+/* #fix -> 2017-04-25 Move menu using transform instead of left. */
+/*   left: calc(1 * (100vw / 3)); */
+  transform: translate3d(calc(1 * (100vw / 3)), 0, 0);
+}
+.flag-zoetrope-true.switch-zoetrope-position-primary-6 .menu-container-primary .menu:last-of-type {
+/* #fix -> 2017-04-25 Move menu using transform instead of left. */
+/*   left: calc(-3 * (100vw / 3)); */
+  transform: translate3d(calc(-3 * (100vw / 3)), 0, 0);
+}
+.flag-zoetrope-true.switch-zoetrope-position-primary-7 .menu-container-primary .menu:first-of-type {
+/* #fix -> 2017-04-25 Move menu using transform instead of left. */
+/*   left: calc(0 * (100vw / 3)); */
+  transform: translate3d(calc(0 * (100vw / 3)), 0, 0);
+}
+.flag-zoetrope-true.switch-zoetrope-position-primary-7 .menu-container-primary .menu:last-of-type {
+/* #fix -> 2017-04-25 Move menu using transform instead of left. */
+/*   left: calc(-4 * (100vw / 3)); */
+  transform: translate3d(calc(-4 * (100vw / 3)), 0, 0);
+}
+.flag-zoetrope-true.switch-zoetrope-position-primary-8 .menu-container-primary .menu:first-of-type {
+/* #fix -> 2017-04-25 Move menu using transform instead of left. */
+/*   left: calc(-1 * (100vw / 3)); */
+  transform: translate3d(calc(-1 * (100vw / 3)), 0, 0);
+}
+.flag-zoetrope-true.switch-zoetrope-position-primary-8 .menu-container-primary .menu:last-of-type {
+/* #fix -> 2017-04-25 Move menu using transform instead of left. */
+/*   left: calc(-5 * (100vw / 3)); */
+  transform: translate3d(calc(-5 * (100vw / 3)), 0, 0);
+}
+.flag-zoetrope-true.switch-zoetrope-position-primary-9 .menu-container-primary .menu:first-of-type {
+/* #fix -> 2017-04-25 Move menu using transform instead of left. */
+/*   left: calc(0 * (100vw / 3)); */
+  transform: translate3d(calc(0 * (100vw / 3)), 0, 0);
+}
+.flag-zoetrope-true.switch-zoetrope-position-primary-9 .menu-container-primary .menu:last-of-type {
+/* #fix -> 2017-04-25 Move menu using transform instead of left. */
+/*   left: calc(4 * (100vw / 3)); */
+  transform: translate3d(calc(4 * (100vw / 3)), 0, 0);
+}
+
+.flag-zoetrope-true .menu-container-secondary .menu:first-of-type {
+/* #fix -> 2017-04-25 Move menu using transform instead of left. */
+/*   left: calc(-3 * (100vw / 1)); */
+  transform: translate3d(calc(-3 * (100vw / 1)), 0, 0);
+}
+.flag-zoetrope-true .menu-container-secondary .menu:last-of-type {
+/* #fix -> 2017-04-25 Move menu using transform instead of left. */
+/*   left: calc(1 * (100vw / 1)); */
+  transform: translate3d(calc(1 * (100vw / 1)), 0, 0);
+}
+.flag-zoetrope-true.switch-zoetrope-position-secondary-0 .menu-container-secondary .menu:first-of-type {
+/* #fix -> 2017-04-25 Move menu using transform instead of left. */
+/*   left: calc(-3 * (100vw / 1)); */
+  transform: translate3d(calc(-3 * (100vw / 1)), 0, 0);
+}
+.flag-zoetrope-true.switch-zoetrope-position-secondary-0 .menu-container-secondary .menu:last-of-type {
+/* #fix -> 2017-04-25 Move menu using transform instead of left. */
+/*   left: calc(1 * (100vw / 1)); */
+  transform: translate3d(calc(1 * (100vw / 1)), 0, 0);
+}
+.flag-zoetrope-true.switch-zoetrope-position-secondary-1 .menu-container-secondary .menu:first-of-type {
+/* #fix -> 2017-04-25 Move menu using transform instead of left. */
+/*   left: calc(-2 * (100vw / 1)); */
+  transform: translate3d(calc(-2 * (100vw / 1)), 0, 0);
+}
+.flag-zoetrope-true.switch-zoetrope-position-secondary-1 .menu-container-secondary .menu:last-of-type {
+/* #fix -> 2017-04-25 Move menu using transform instead of left. */
+/*   left: calc(2 * (100vw / 1)); */
+  transform: translate3d(calc(2 * (100vw / 1)), 0, 0);
+}
+.flag-zoetrope-true.switch-zoetrope-position-secondary-2 .menu-container-secondary .menu:first-of-type {
+/* #fix -> 2017-04-25 Move menu using transform instead of left. */
+/*   left: calc(-1 * (100vw / 1)); */
+  transform: translate3d(calc(-1 * (100vw / 1)), 0, 0);
+}
+.flag-zoetrope-true.switch-zoetrope-position-secondary-2 .menu-container-secondary .menu:last-of-type {
+/* #fix -> 2017-04-25 Move menu using transform instead of left. */
+/*   left: calc(3 * (100vw / 1)); */
+  transform: translate3d(calc(3 * (100vw / 1)), 0, 0);
+}
+.flag-zoetrope-true.switch-zoetrope-position-secondary-3 .menu-container-secondary .menu:first-of-type {
+/* #fix -> 2017-04-25 Move menu using transform instead of left. */
+/*   left: calc(0 * (100vw / 1)); */
+  transform: translate3d(calc(0 * (100vw / 1)), 0, 0);
+}
+.flag-zoetrope-true.switch-zoetrope-position-secondary-3 .menu-container-secondary .menu:last-of-type {
+/* #fix -> 2017-04-25 Move menu using transform instead of left. */
+/*   left: calc(4 * (100vw / 1)); */
+  transform: translate3d(calc(4 * (100vw / 1)), 0, 0);
+}
+.flag-zoetrope-true.switch-zoetrope-position-secondary-4 .menu-container-secondary .menu:first-of-type {
+/* #fix -> 2017-04-25 Move menu using transform instead of left. */
+/*   left: calc(-7 * (100vw / 1)); */
+  transform: translate3d(calc(-7 * (100vw / 1)), 0, 0);
+}
+.flag-zoetrope-true.switch-zoetrope-position-secondary-4 .menu-container-secondary .menu:last-of-type {
+/* #fix -> 2017-04-25 Move menu using transform instead of left. */
+/*   left: calc(-3 * (100vw / 1)); */
+  transform: translate3d(calc(-3 * (100vw / 1)), 0, 0);
+}
+.flag-zoetrope-true.switch-zoetrope-position-secondary-5 .menu-container-secondary .menu:first-of-type {
+/* #fix -> 2017-04-25 Move menu using transform instead of left. */
+/*   left: calc(-6 * (100vw / 1)); */
+  transform: translate3d(calc(-6 * (100vw / 1)), 0, 0);
+}
+.flag-zoetrope-true.switch-zoetrope-position-secondary-5 .menu-container-secondary .menu:last-of-type {
+/* #fix -> 2017-04-25 Move menu using transform instead of left. */
+/*   left: calc(-2 * (100vw / 1)); */
+  transform: translate3d(calc(-2 * (100vw / 1)), 0, 0);
+}
+.flag-zoetrope-true.switch-zoetrope-position-secondary-6 .menu-container-secondary .menu:first-of-type {
+/* #fix -> 2017-04-25 Move menu using transform instead of left. */
+/*   left: calc(-5 * (100vw / 1)); */
+  transform: translate3d(calc(-5 * (100vw / 1)), 0, 0);
+}
+.flag-zoetrope-true.switch-zoetrope-position-secondary-6 .menu-container-secondary .menu:last-of-type {
+/* #fix -> 2017-04-25 Move menu using transform instead of left. */
+/*   left: calc(-1 * (100vw / 1)); */
+  transform: translate3d(calc(-1 * (100vw / 1)), 0, 0);
+}
+.flag-zoetrope-true.switch-zoetrope-position-secondary-7 .menu-container-secondary .menu:first-of-type {
+/* #fix -> 2017-04-25 Move menu using transform instead of left. */
+/*   left: calc(-4 * (100vw / 1)); */
+  transform: translate3d(calc(-4 * (100vw / 1)), 0, 0);
+}
+.flag-zoetrope-true.switch-zoetrope-position-secondary-7 .menu-container-secondary .menu:last-of-type {
+/* #fix -> 2017-04-25 Move menu using transform instead of left. */
+/*   left: calc(0 * (100vw / 1)); */
+  transform: translate3d(calc(0 * (100vw / 1)), 0, 0);
+}
+.flag-zoetrope-true.switch-zoetrope-position-secondary-8 .menu-container-secondary .menu:first-of-type {
+/* #fix -> 2017-04-25 Move menu using transform instead of left. */
+/*   left: calc(-3 * (100vw / 1)); */
+  transform: translate3d(calc(-3 * (100vw / 1)), 0, 0);
+}
+.flag-zoetrope-true.switch-zoetrope-position-secondary-8 .menu-container-secondary .menu:last-of-type {
+/* #fix -> 2017-04-25 Move menu using transform instead of left. */
+/*   left: calc(1 * (100vw / 1)); */
+  transform: translate3d(calc(1 * (100vw / 1)), 0, 0);
+}
+.flag-zoetrope-true.switch-zoetrope-position-secondary-9 .menu-container-secondary .menu:first-of-type {
+/* #fix -> 2017-04-25 Move menu using transform instead of left. */
+/*   left: calc(-4 * (100vw / 1)); */
+  transform: translate3d(calc(-4 * (100vw / 1)), 0, 0);
+}
+.flag-zoetrope-true.switch-zoetrope-position-secondary-9 .menu-container-secondary .menu:last-of-type {
+/* #fix -> 2017-04-25 Move menu using transform instead of left. */
+/*   left: calc(0 * (100vw / 1)); */
+  transform: translate3d(calc(0 * (100vw / 1)), 0, 0);
+}
+
+.flag-carrousel-limited-true.flag-carrousel-extended-true .container-carrousel {
+/* #note -> Carrousel, on FF and Edge the combination of perspective, perspective-origin and transform-style creates an overflow problem. For this reason, a these effects off for this browser. */
+  -webkit-perspective: 100vw;
+  -moz-perspective: 100vw;
+  -o-perspective: 100vw;
+  -ms-perspective: 100vw;
+  perspective: 100vw;
+
+  -webkit-perspective-origin: 50vw 50vh;
+  -moz-perspective-origin: 50vw 50vh;
+  -o-perspective-origin: 50vw 50vh;
+  -ms-perspective-origin: 50vw 50vh;
+  perspective-origin: 50vw 50vh;
+
+/* #note -> In order to prevent rendering problems related to translate3d, a #hack #fix combination on specific elements was made for transform-style and backface-visibility. If these rendering issues return, the key to solving them would be in playing around with these combinations. */
+/*
+  -webkit-transform-style: preserve-3d;
+  -moz-transform-style: preserve-3d;
+  -o-transform-style: preserve-3d;
+  -ms-transform-style: preserve-3d;
+  transform-style: preserve-3d;
+
+  -webkit-backface-visibility: hidden;
+  -moz-backface-visibility: hidden;
+  -o-backface-visibility: hidden;
+  -ms-backface-visibility: hidden;
+  backface-visibility: hidden;
+*/
+}
+.flag-carrousel-limited-true.flag-carrousel-extended-true.flag-carrousel-extendedsafari-false .container-carrousel {
+/* #note -> Carrousel, on FF and Edge the combination of perspective, perspective-origin and transform-style creates an overflow problem. For this reason, a these effects off for this browser. */
+/* #note -> In order to prevent rendering problems related to translate3d, a #hack #fix combination on specific elements was made for transform-style and backface-visibility. If these rendering issues return, the key to solving them would be in playing around with these combinations. */
+  -webkit-transform-style: preserve-3d;
+  -moz-transform-style: preserve-3d;
+  -o-transform-style: preserve-3d;
+  -ms-transform-style: preserve-3d;
+  transform-style: preserve-3d;
+
+/*
+  -ms-backface-visibility: hidden;
+  -o-backface-visibility: hidden;
+  -moz-backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+*/
+}
+
+.flag-carrousel-limited-true .container-carrousel .bodier-1, 
+.flag-carrousel-limited-true .container-carrousel .bodier-2, 
+.flag-carrousel-limited-true .container-carrousel .bodier-3, 
+.flag-carrousel-limited-true .container-carrousel .bodier-4 {
+  -webkit-overflow-scrolling: touch;
+  -moz-overflow-scrolling: touch;
+  -o-overflow-scrolling: touch;
+  -ms-overflow-scrolling: touch;
+  overflow-scrolling: touch;
+
+/* #note -> Carrousel, on FF and Edge the combination of perspective, perspective-origin and transform-style creates an overflow problem. For this reason, we turn these effects off for this browser. */
+/* #note -> In order to prevent rendering problems related to translate3d, a #hack #fix combination on specific elements was made for transform-style and backface-visibility. If these rendering issues return, the key to solving them would be in playing around with these combinations. */
+/*
+  -webkit-transform-style: preserve-3d;
+  -moz-transform-style: preserve-3d;
+  -o-transform-style: preserve-3d;
+  -ms-transform-style: preserve-3d;
+  transform-style: preserve-3d;
+*/
+
+  -webkit-backface-visibility: hidden;
+  -moz-backface-visibility: hidden;
+  -o-backface-visibility: hidden;
+  -ms-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+/* .flag-zoetrope-true .menu-container .menu { */
+/* #note -> Corresponding transform stransform-style and backface-visibility in css and js adding rotateY(0deg) and translate3d(0, 0, 0) as a #hack #fix to try and improve rendering in mainly Safari which shows a flicker on accelerated elements during movement up and down. */
+/* #note -> #hack #fix applying transform and will-change to this will remove the fixed positioning from nested items .close, .previous, .next and header. For this reason, a these effects off for this browser. */
+/*   transform: rotateY(0deg) translate3d(0, 0, 0); */
+/* #note -> Corresponding will-change in css and js to prevent rendering issues. The will-change-attribute should eventually make the translate3d() hack superfuous. */
+/* #note -> #hack #fix applying transform and will-change to this will remove the fixed positioning from nested items .close, .previous, .next and header. For this reason, a these effects off for this browser. */
+/*   will-change: transform; */
+
+/* #note -> In order to prevent rendering problems related to translate3d, a #hack #fix combination on specific elements was made for transform-style and backface-visibility. If these rendering issues return, the key to solving them would be in playing around with these combinations. */
+/*
+  -webkit-transform-style: preserve-3d;
+  -moz-transform-style: preserve-3d;
+  -o-transform-style: preserve-3d;
+  -ms-transform-style: preserve-3d;
+  transform-style: preserve-3d;
+
+  -webkit-backface-visibility: hidden;
+  -moz-backface-visibility: hidden;
+  -o-backface-visibility: hidden;
+  -ms-backface-visibility: hidden;
+  backface-visibility: hidden;
+*/
+/* } */
+
+/* .flag-carrousel-limited-true .bodier-0 { */
+/* #note -> Corresponding transform stransform-style and backface-visibility in css and js adding rotateY(0deg) and translate3d(0, 0, 0) as a #hack #fix to try and improve rendering in mainly Safari which shows a flicker on accelerated elements during movement up and down */
+/* #note -> #hack #fix applying transform and will-change to this will remove the fixed positioning from nested items .close, .previous, .next and header. For this reason, a these effects off for this browser. */
+/*   transform: rotateY(0deg) translate3d(0, 0, 0); */
+/* #note -> Corresponding will-change in css and js to prevent rendering issues. The will-change-attribute should eventually make the translate3d() hack superfuous. */
+/* #note -> #hack #fix applying transform and will-change to this will remove the fixed positioning from nested items .close, .previous, .next and header. For this reason, a these effects off for this browser. */
+/*   will-change: transform; */
+
+/* #note -> In order to prevent rendering problems related to translate3d, a #hack #fix combination on specific elements was made for transform-style and backface-visibility. If these rendering issues return, the key to solving them would be in playing around with these combinations. */
+/*
+  -webkit-transform-style: preserve-3d;
+  -moz-transform-style: preserve-3d;
+  -o-transform-style: preserve-3d;
+  -ms-transform-style: preserve-3d;
+  transform-style: preserve-3d;
+
+  -webkit-backface-visibility: hidden;
+  -moz-backface-visibility: hidden;
+  -o-backface-visibility: hidden;
+  -ms-backface-visibility: hidden;
+  backface-visibility: hidden;
+*/
+/* } */
+
+/* #note -> Carrousel */
+/* #fix -> 2017-05-02 Order of menu items has changed (and colors correspondingly) but the old order is still kept in certain notes. */
+/*
+Zoetrope position 0 = Design
+Zoetrope position 1 = Music
+Zoetrope position 2 = Art
+Zoetrope position 3 = Studio
+Zoetrope position 4 = Design
+Zoetrope position 5 = Music
+Zoetrope position 6 = Art
+Zoetrope position 7 = Studio
+Zoetrope position 8 = Design
+Zoetrope position 9 = Studio
+*/
+
+/* #note -> Corresponding transform in css and js. */
+.flag-carrousel-limited-true .container-carrousel .bodier-1, 
+.flag-carrousel-limited-true.switch-zoetrope-position-primary-0 .container-carrousel .bodier-1, 
+.flag-carrousel-limited-true.switch-zoetrope-position-primary-4 .container-carrousel .bodier-1, 
+.flag-carrousel-limited-true.switch-zoetrope-position-primary-8 .container-carrousel .bodier-1 {
+/* #note -> Corresponding will-change in css and js to prevent rendering issues. The will-change-attribute should eventually make the translate3d() hack superfuous. */
+  will-change: transform;
+/* #note -> Corresponding transform stransform-style and backface-visibility in css and js adding rotateY(0deg) and translate3d(0, 0, 0) as a #hack #fix to try and improve rendering in mainly Safari which shows a flicker on accelerated elements during movement up and down */
+  transform: rotateY(0deg) translate3d(0, 0, 0);
+}
+.flag-carrousel-limited-true .container-carrousel .bodier-2, 
+.flag-carrousel-limited-true.switch-zoetrope-position-primary-0 .container-carrousel .bodier-2, 
+.flag-carrousel-limited-true.switch-zoetrope-position-primary-4 .container-carrousel .bodier-2, 
+.flag-carrousel-limited-true.switch-zoetrope-position-primary-8 .container-carrousel .bodier-2 {
+/* #note -> Corresponding will-change in css and js to prevent rendering issues. The will-change-attribute should eventually make the translate3d() hack superfuous. */
+  will-change: transform;
+/* #note -> Corresponding transform stransform-style and backface-visibility in css and js adding rotateY(0deg) and translate3d(0, 0, 0) as a #hack #fix to try and improve rendering in mainly Safari which shows a flicker on accelerated elements during movement up and down */
+  transform: rotateY(-90deg) translate3d(0, 0, 0);
+}
+.flag-carrousel-limited-true .container-carrousel .bodier-3, 
+.flag-carrousel-limited-true.switch-zoetrope-position-primary-0 .container-carrousel .bodier-3, 
+.flag-carrousel-limited-true.switch-zoetrope-position-primary-4 .container-carrousel .bodier-3, 
+.flag-carrousel-limited-true.switch-zoetrope-position-primary-8 .container-carrousel .bodier-3 {
+/* #note -> Corresponding will-change in css and js to prevent rendering issues. The will-change-attribute should eventually make the translate3d() hack superfuous. */
+  will-change: transform;
+/* #note -> Corresponding transform stransform-style and backface-visibility in css and js adding rotateY(0deg) and translate3d(0, 0, 0) as a #hack #fix to try and improve rendering in mainly Safari which shows a flicker on accelerated elements during movement up and down */
+  transform: rotateY(180deg) translate3d(0, 0, 0);
+}
+.flag-carrousel-limited-true .container-carrousel .bodier-4, 
+.flag-carrousel-limited-true.switch-zoetrope-position-primary-0 .container-carrousel .bodier-4, 
+.flag-carrousel-limited-true.switch-zoetrope-position-primary-4 .container-carrousel .bodier-4, 
+.flag-carrousel-limited-true.switch-zoetrope-position-primary-8 .container-carrousel .bodier-4 {
+/* #note -> Corresponding will-change in css and js to prevent rendering issues. The will-change-attribute should eventually make the translate3d() hack superfuous. */
+  will-change: transform;
+/* #note -> Corresponding transform stransform-style and backface-visibility in css and js adding rotateY(0deg) and translate3d(0, 0, 0) as a #hack #fix to try and improve rendering in mainly Safari which shows a flicker on accelerated elements during movement up and down */
+  transform: rotateY(90deg) translate3d(0, 0, 0);
+}
+
+/* #note -> Corresponding transform in css and js. */
+.flag-carrousel-limited-true.switch-zoetrope-position-primary-1 .container-carrousel .bodier-1, 
+.flag-carrousel-limited-true.switch-zoetrope-position-primary-5 .container-carrousel .bodier-1 {
+/* #note -> Corresponding will-change in css and js to prevent rendering issues. The will-change-attribute should eventually make the translate3d() hack superfuous. */
+  will-change: transform;
+/* #note -> Corresponding transform stransform-style and backface-visibility in css and js adding rotateY(0deg) and translate3d(0, 0, 0) as a #hack #fix to try and improve rendering in mainly Safari which shows a flicker on accelerated elements during movement up and down */
+  transform: rotateY(90deg) translate3d(0, 0, 0);
+}
+.flag-carrousel-limited-true.switch-zoetrope-position-primary-1 .container-carrousel .bodier-2, 
+.flag-carrousel-limited-true.switch-zoetrope-position-primary-5 .container-carrousel .bodier-2 {
+/* #note -> Corresponding will-change in css and js to prevent rendering issues. The will-change-attribute should eventually make the translate3d() hack superfuous. */
+  will-change: transform;
+/* #note -> Corresponding transform stransform-style and backface-visibility in css and js adding rotateY(0deg) and translate3d(0, 0, 0) as a #hack #fix to try and improve rendering in mainly Safari which shows a flicker on accelerated elements during movement up and down */
+  transform: rotateY(0deg) translate3d(0, 0, 0);
+}
+.flag-carrousel-limited-true.switch-zoetrope-position-primary-1 .container-carrousel .bodier-3, 
+.flag-carrousel-limited-true.switch-zoetrope-position-primary-5 .container-carrousel .bodier-3 {
+/* #note -> Corresponding will-change in css and js to prevent rendering issues. The will-change-attribute should eventually make the translate3d() hack superfuous. */
+  will-change: transform;
+/* #note -> Corresponding transform stransform-style and backface-visibility in css and js adding rotateY(0deg) and translate3d(0, 0, 0) as a #hack #fix to try and improve rendering in mainly Safari which shows a flicker on accelerated elements during movement up and down */
+  transform: rotateY(270deg) translate3d(0, 0, 0);
+}
+.flag-carrousel-limited-true.switch-zoetrope-position-primary-1 .container-carrousel .bodier-4, 
+.flag-carrousel-limited-true.switch-zoetrope-position-primary-5 .container-carrousel .bodier-4 {
+/* #note -> Corresponding will-change in css and js to prevent rendering issues. The will-change-attribute should eventually make the translate3d() hack superfuous. */
+  will-change: transform;
+/* #note -> Corresponding transform stransform-style and backface-visibility in css and js adding rotateY(0deg) and translate3d(0, 0, 0) as a #hack #fix to try and improve rendering in mainly Safari which shows a flicker on accelerated elements during movement up and down */
+  transform: rotateY(180deg) translate3d(0, 0, 0);
+}
+
+/* #note -> Corresponding transform in css and js. */
+.flag-carrousel-limited-true.switch-zoetrope-position-primary-2 .container-carrousel .bodier-1, 
+.flag-carrousel-limited-true.switch-zoetrope-position-primary-6 .container-carrousel .bodier-1 {
+/* #note -> Corresponding will-change in css and js to prevent rendering issues. The will-change-attribute should eventually make the translate3d() hack superfuous. */
+  will-change: transform;
+/* #note -> Corresponding transform stransform-style and backface-visibility in css and js adding rotateY(0deg) and translate3d(0, 0, 0) as a #hack #fix to try and improve rendering in mainly Safari which shows a flicker on accelerated elements during movement up and down */
+  transform: rotateY(180deg) translate3d(0, 0, 0);
+}
+.flag-carrousel-limited-true.switch-zoetrope-position-primary-2 .container-carrousel .bodier-2, 
+.flag-carrousel-limited-true.switch-zoetrope-position-primary-6 .container-carrousel .bodier-2 {
+/* #note -> Corresponding will-change in css and js to prevent rendering issues. The will-change-attribute should eventually make the translate3d() hack superfuous. */
+  will-change: transform;
+/* #note -> Corresponding transform stransform-style and backface-visibility in css and js adding rotateY(0deg) and translate3d(0, 0, 0) as a #hack #fix to try and improve rendering in mainly Safari which shows a flicker on accelerated elements during movement up and down */
+  transform: rotateY(90deg) translate3d(0, 0, 0);
+}
+.flag-carrousel-limited-true.switch-zoetrope-position-primary-2 .container-carrousel .bodier-3, 
+.flag-carrousel-limited-true.switch-zoetrope-position-primary-6 .container-carrousel .bodier-3 {
+/* #note -> Corresponding will-change in css and js to prevent rendering issues. The will-change-attribute should eventually make the translate3d() hack superfuous. */
+  will-change: transform;
+/* #note -> Corresponding transform stransform-style and backface-visibility in css and js adding rotateY(0deg) and translate3d(0, 0, 0) as a #hack #fix to try and improve rendering in mainly Safari which shows a flicker on accelerated elements during movement up and down */
+  transform: rotateY(360deg) translate3d(0, 0, 0);
+}
+.flag-carrousel-limited-true.switch-zoetrope-position-primary-2 .container-carrousel .bodier-4, 
+.flag-carrousel-limited-true.switch-zoetrope-position-primary-6 .container-carrousel .bodier-4 {
+/* #note -> Corresponding will-change in css and js to prevent rendering issues. The will-change-attribute should eventually make the translate3d() hack superfuous. */
+  will-change: transform;
+/* #note -> Corresponding transform stransform-style and backface-visibility in css and js adding rotateY(0deg) and translate3d(0, 0, 0) as a #hack #fix to try and improve rendering in mainly Safari which shows a flicker on accelerated elements during movement up and down */
+  transform: rotateY(270deg) translate3d(0, 0, 0);
+}
+
+/* #note -> Corresponding transform in css and js. */
+.flag-carrousel-limited-true.switch-zoetrope-position-primary-3 .container-carrousel .bodier-1, 
+.flag-carrousel-limited-true.switch-zoetrope-position-primary-7 .container-carrousel .bodier-1, 
+.flag-carrousel-limited-true.switch-zoetrope-position-primary-9 .container-carrousel .bodier-1 {
+/* #note -> Corresponding will-change in css and js to prevent rendering issues. The will-change-attribute should eventually make the translate3d() hack superfuous. */
+  will-change: transform;
+/* #note -> Corresponding transform stransform-style and backface-visibility in css and js adding rotateY(0deg) and translate3d(0, 0, 0) as a #hack #fix to try and improve rendering in mainly Safari which shows a flicker on accelerated elements during movement up and down */
+  transform: rotateY(270deg) translate3d(0, 0, 0);
+}
+.flag-carrousel-limited-true.switch-zoetrope-position-primary-3 .container-carrousel .bodier-2, 
+.flag-carrousel-limited-true.switch-zoetrope-position-primary-7 .container-carrousel .bodier-2, 
+.flag-carrousel-limited-true.switch-zoetrope-position-primary-9 .container-carrousel .bodier-2 {
+/* #note -> Corresponding will-change in css and js to prevent rendering issues. The will-change-attribute should eventually make the translate3d() hack superfuous. */
+  will-change: transform;
+/* #note -> Corresponding transform stransform-style and backface-visibility in css and js adding rotateY(0deg) and translate3d(0, 0, 0) as a #hack #fix to try and improve rendering in mainly Safari which shows a flicker on accelerated elements during movement up and down */
+  transform: rotateY(180deg) translate3d(0, 0, 0);
+}
+.flag-carrousel-limited-true.switch-zoetrope-position-primary-3 .container-carrousel .bodier-3, 
+.flag-carrousel-limited-true.switch-zoetrope-position-primary-7 .container-carrousel .bodier-3, 
+.flag-carrousel-limited-true.switch-zoetrope-position-primary-9 .container-carrousel .bodier-3 {
+/* #note -> Corresponding will-change in css and js to prevent rendering issues. The will-change-attribute should eventually make the translate3d() hack superfuous. */
+  will-change: transform;
+/* #note -> Corresponding transform stransform-style and backface-visibility in css and js adding rotateY(0deg) and translate3d(0, 0, 0) as a #hack #fix to try and improve rendering in mainly Safari which shows a flicker on accelerated elements during movement up and down */
+  transform: rotateY(450deg) translate3d(0, 0, 0);
+}
+.flag-carrousel-limited-true.switch-zoetrope-position-primary-3 .container-carrousel .bodier-4, 
+.flag-carrousel-limited-true.switch-zoetrope-position-primary-7 .container-carrousel .bodier-4, 
+.flag-carrousel-limited-true.switch-zoetrope-position-primary-9 .container-carrousel .bodier-4 {
+/* #note -> Corresponding will-change in css and js to prevent rendering issues. The will-change-attribute should eventually make the translate3d() hack superfuous. */
+  will-change: transform;
+/* #note -> Corresponding transform stransform-style and backface-visibility in css and js adding rotateY(0deg) and translate3d(0, 0, 0) as a #hack #fix to try and improve rendering in mainly Safari which shows a flicker on accelerated elements during movement up and down */
+  transform: rotateY(360deg) translate3d(0, 0, 0);
+}
+
+
+/* #note -> Carrousel, transform is only turned on after load, using .flag-carrousel-true */
+.flag-transitions-true.flag-carrousel-true.flag-carrousel-limited-true.switch-zoetrope-transition-0 .container-carrousel .bodier-1, 
+.flag-transitions-true.flag-carrousel-true.flag-carrousel-limited-true.switch-zoetrope-transition-0 .container-carrousel .bodier-2, 
+.flag-transitions-true.flag-carrousel-true.flag-carrousel-limited-true.switch-zoetrope-transition-0 .container-carrousel .bodier-3, 
+.flag-transitions-true.flag-carrousel-true.flag-carrousel-limited-true.switch-zoetrope-transition-0 .container-carrousel .bodier-4 {
+  -webkit-transition: transform 1s ease-in-out;
+  -moz-transition: transform 1s ease-in-out;
+  -o-transition: transform 1s ease-in-out;
+  -ms-transition: transform 1s ease-in-out;
+  transition: transform 1s ease-in-out;
+}
+/* #note -> Carrousel, transform is only turned on after load, using .flag-carrousel-true */
+.flag-transitions-true.flag-carrousel-true.flag-carrousel-limited-true.switch-zoetrope-transition-1 .container-carrousel .bodier-1, 
+.flag-transitions-true.flag-carrousel-true.flag-carrousel-limited-true.switch-zoetrope-transition-1 .container-carrousel .bodier-2, 
+.flag-transitions-true.flag-carrousel-true.flag-carrousel-limited-true.switch-zoetrope-transition-1 .container-carrousel .bodier-3, 
+.flag-transitions-true.flag-carrousel-true.flag-carrousel-limited-true.switch-zoetrope-transition-1 .container-carrousel .bodier-4 {
+  -webkit-transition: transform 2s ease-in-out;
+  -moz-transition: transform 2s ease-in-out;
+  -o-transition: transform 2s ease-in-out;
+  -ms-transition: transform 2s ease-in-out;
+  transition: transform 2s ease-in-out;
+}
+
+.flag-carrousel-limited-true.switch-carrousel-openclose-true .container-carrousel {
+/* #note -> Corresponding will-change in css and js to prevent rendering issues. The will-change-attribute should eventually make the translate3d() hack superfuous. */
+  will-change: transform;
+/* #note -> Corresponding transform stransform-style and backface-visibility in css and js adding rotateY(0deg) and translate3d(0, 0, 0) as a #hack #fix to try and improve rendering in mainly Safari which shows a flicker on accelerated elements during movement up and down */
+  transform: translate3d(0, 100vh, 0);
+}
+.flag-carrousel-limited-true .container-carrousel {
+/* #note -> Corresponding will-change in css and js to prevent rendering issues. The will-change-attribute should eventually make the translate3d() hack superfuous. */
+  will-change: transform;
+/* #note -> Corresponding transform stransform-style and backface-visibility in css and js adding rotateY(0deg) and translate3d(0, 0, 0) as a #hack #fix to try and improve rendering in mainly Safari which shows a flicker on accelerated elements during movement up and down */
+  transform: translate3d(0, 0, 0);
+
+/* #note -> In order to prevent rendering problems related to translate3d, a #hack #fix combination on specific elements was made for transform-style and backface-visibility. If these rendering issues return, the key to solving them would be in playing around with these combinations. */
+/*
+  -webkit-transform-style: preserve-3d;
+  -moz-transform-style: preserve-3d;
+  -o-transform-style: preserve-3d;
+  -ms-transform-style: preserve-3d;
+  transform-style: preserve-3d;
+
+  -webkit-backface-visibility: hidden;
+  -moz-backface-visibility: hidden;
+  -o-backface-visibility: hidden;
+  -ms-backface-visibility: hidden;
+  backface-visibility: hidden;
+*/
+}
+.flag-transitions-true.flag-carrousel-limited-true .container-carrousel {
+/* #note -> Carrousel, corresponding transition duration for openclose and projectunload in css and js. */
+  -webkit-transition: transform 1s ease-in-out;
+  -moz-transition: transform 1s ease-in-out;
+  -o-transition: transform 1s ease-in-out;
+  -ms-transition: transform 1s ease-in-out;
+  transition: transform 1s ease-in-out;
+}
+
+
+body.switch-zoetrope-transition-0, 
+  .switch-zoetrope-transition-0 a { 
+  -webkit-transition: color 1s ease-in-out;
+  -moz-transition: color 1s ease-in-out;
+  -o-transition: color 1s ease-in-out;
+  -ms-transition: color 1s ease-in-out;
+  transition: color 1s ease-in-out;
+}
+body.switch-zoetrope-transition-1, 
+  .switch-zoetrope-transition-1 a { 
+  -webkit-transition: color 2s ease-in-out;
+  -moz-transition: color 2s ease-in-out;
+  -o-transition: color 2s ease-in-out;
+  -ms-transition: color 2s ease-in-out;
+  transition: color 2s ease-in-out;
+}
+
+.flag-transitions-true.flag-zoetrope-true.switch-zoetrope-transition-0 .menu-container-primary .menu, 
+.flag-transitions-true.flag-zoetrope-true.switch-zoetrope-transition-0 .menu-container-secondary .menu {
+/* #note -> Corresponding, zoetrope transition durations in css and js */
+/* #fix -> 2017-04-25 Move menu using transform instead of left. */
+/*
+  -webkit-transition: left 1s ease-in-out;
+  -moz-transition: left 1s ease-in-out;
+  -o-transition: left 1s ease-in-out;
+  -ms-transition: left 1s ease-in-out;
+  transition: left 1s ease-in-out;
+*/
+  -webkit-transition: transform 1s ease-in-out;
+  -moz-transition: transform 1s ease-in-out;
+  -o-transition: transform 1s ease-in-out;
+  -ms-transition: transform 1s ease-in-out;
+  transition: transform 1s ease-in-out;
+}
+.flag-transitions-true.flag-zoetrope-true.switch-zoetrope-transition-1 .menu-container-primary .menu, 
+.flag-transitions-true.flag-zoetrope-true.switch-zoetrope-transition-1 .menu-container-secondary .menu {
+/* #note -> Corresponding, zoetrope transition durations in css and js */
+/* #fix -> 2017-04-25 Move menu using transform instead of left. */
+/*
+  -webkit-transition: left 2s ease-in-out;
+  -moz-transition: left 2s ease-in-out;
+  -o-transition: left 2s ease-in-out;
+  -ms-transition: left 2s ease-in-out;
+  transition: left 2s ease-in-out;
+*/
+  -webkit-transition: transform 2s ease-in-out;
+  -moz-transition: transform 2s ease-in-out;
+  -o-transition: transform 2s ease-in-out;
+  -ms-transition: transform 2s ease-in-out;
+  transition: transform 2s ease-in-out;
+}
+
+.flag-carrousel-limited-true.flag-carrousel-loading-true .loading-loading {
+  animation-duration: 0.5s;
+  animation-timing-function: linear;
+  animation-delay: 0.5s;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+.flag-carrousel-limited-true.flag-carrousel-loading-true.flag-carrousel-current-0 .loading-loading {
+  animation-name: blink0;
+}
+.flag-carrousel-limited-true.flag-carrousel-loading-true.flag-carrousel-current-1 .loading-loading {
+  animation-name: blink1;
+}
+.flag-carrousel-limited-true.flag-carrousel-loading-true.flag-carrousel-current-2 .loading-loading {
+  animation-name: blink2;
+}
+.flag-carrousel-limited-true.flag-carrousel-loading-true.flag-carrousel-current-3 .loading-loading {
+  animation-name: blink3;
+}
+/* #fix -> 2017-05-02 Order of menu items has changed (and colors correspondingly) but the old order is still kept in certain notes. */
+@keyframes blink0 {
+  from {
+    color: rgba(248, 33, 72, 1);
+  }
+  to {
+    color: rgba(255, 255, 255, 1);
+  }
+}
+@keyframes blink1 {
+  from {
+    color: rgba(0, 34, 249, 1);
+  }
+  to {
+    color: rgba(255, 255, 255, 1);
+  }
+}
+@keyframes blink2 {
+  from {
+    color: rgba(0, 34, 249, 1);
+  }
+  to {
+    color: rgba(255, 255, 255, 1);
+  }
+}
+@keyframes blink3 {
+  from {
+    color: rgba(0, 34, 249, 1);
+  }
+  to {
+    color: rgba(255, 255, 255, 1);
+  }
+}
+
+
+/* ! Styling *//*
+================================ */
+@font-face {
+  font-style: normal;
+  font-weight: normal;
+  font-family: 'HB Font';
+  src: 
+    url(/tips7/site/templates/hb-resources/fonts/WorkSans-Regular.woff2) format('woff2'), 
+    url(/tips7/site/templates/hb-resources/fonts/WorkSans-Regular.woff) format('woff'), 
+    url(/tips7/site/templates/hb-resources/fonts/WorkSans-Regular.ttf) format('truetype');
+}
+
+
+body {
+  background-color: rgba(255, 255, 255, 1);
+  font-size: 2.25vw;
+  font-family: 
+    'HB Font', 
+    'Helvetica Neue', 
+    Helvetica, 
+    Arial, 
+    sans-serif;
+  color: rgba(0, 0, 0, 1);
+  line-height: 1.15em;
+}
+
+img, 
+video, 
+iframe {
+  background-color: rgba(0, 0, 0, 1);
+}
+
+
+a {
+  color: rgba(0, 34, 249, 1);
+  text-decoration: none;
+}
+a:link, 
+a:visited {
+  text-decoration: none;
+}
+a:hover, 
+a:active {
+  color: rgba(239, 0, 97, 1);
+  text-decoration: none;
+}
+a:focus {
+  text-decoration: none;
+}
+a.current-parent, 
+.current-parent a {
+  text-decoration: none;
+}
+a.current, 
+.current a {
+  text-decoration: none;
+}
+
+.header-hover a {
+/* #fix -> 2017-05-03 Change link styles of links in list items on hovering over thumbnails, css and js. */
+  color: rgba(124, 34, 161, 1) !important;
+}
+
+
+.menu-container .menu .menu-item {
+/* #note -> Menu, ellipsis */
+  text-overflow: ellipsis;
+}
+
+
+.content-projects .column .entry-introduction p.p-small {
+/*   font-size: calc(100% * 0.7); */
+  font-size: 70%;
+  line-height: 1.15em;
+  text-indent: 0;
+}
+
+
+/* #fix -> 2017-05-02 Order of menu items has changed (and colors correspondingly) but the old order is still kept in certain notes. */
+body.flag-carrousel-current-0 {
+  color: rgba(248, 33, 72, 1);
+}
+body.flag-carrousel-current-1 {
+  color: rgba(0, 34, 249, 1);
+}
+body.flag-carrousel-current-2 {
+  color: rgba(0, 34, 249, 1);
+}
+body.flag-carrousel-current-3 {
+  color: rgba(0, 34, 249, 1);
+}
+
+.flag-carrousel-limited-true .container-carrousel .bodier-1, 
+.flag-carrousel-limited-true .container-carrousel .bodier-2, 
+.flag-carrousel-limited-true .container-carrousel .bodier-3, 
+.flag-carrousel-limited-true .container-carrousel .bodier-4 {
+  background-color: rgba(255, 255, 255, 1);
+}
+
+/* #fix -> 2017-05-02 Order of menu items has changed (and colors correspondingly) but the old order is still kept in certain notes. */
+body.flag-carrousel-current-0 img, 
+body.flag-carrousel-current-0 video, 
+body.flag-carrousel-current-0 iframe {
+  background-color: rgba(248, 33, 72, 1);
+}
+body.flag-carrousel-current-1 img, 
+body.flag-carrousel-current-1 video, 
+body.flag-carrousel-current-1 iframe {
+  background-color: rgba(0, 34, 249, 1);
+}
+body.flag-carrousel-current-2 img, 
+body.flag-carrousel-current-2 video, 
+body.flag-carrousel-current-2 iframe {
+  background-color: rgba(0, 34, 249, 1);
+}
+body.flag-carrousel-current-3 img, 
+body.flag-carrousel-current-3 video, 
+body.flag-carrousel-current-3 iframe {
+  background-color: rgba(0, 34, 249, 1);
+}
+
+
+.flag-fallforward-true .loading {
+  background-color: rgba(255, 255, 255, 1);
+}
+
+
+/* #fix -> 2017-05-02 Order of menu items has changed (and colors correspondingly) but the old order is still kept in certain notes. */
+body.flag-carrousel-current-0 a {
+  color: rgba(248, 33, 72, 1);
+}
+body.flag-carrousel-current-0 a:hover, 
+body.flag-carrousel-current-0 a:active {
+  color: rgba(124, 34, 161, 1);
+}
+body.flag-carrousel-current-1 a {
+  color: rgba(0, 34, 249, 1);
+}
+body.flag-carrousel-current-1 a:hover, 
+body.flag-carrousel-current-1 a:active {
+  color: rgba(124, 34, 161, 1);
+}
+body.flag-carrousel-current-2 a {
+  color: rgba(0, 34, 249, 1);
+}
+body.flag-carrousel-current-2 a:hover, 
+body.flag-carrousel-current-2 a:active {
+  color: rgba(124, 34, 161, 1);
+}
+body.flag-carrousel-current-3 a {
+  color: rgba(0, 34, 249, 1);
+}
+body.flag-carrousel-current-3 a:hover, 
+body.flag-carrousel-current-3 a:active {
+  color: rgba(124, 34, 161, 1);
+}
+
+.bodier-projects .entry-bodier a, 
+.bodier-projects .entry-footer a {
+  text-decoration: underline;
+}
+.bodier-projects .entry-bodier a:link, 
+.bodier-projects .entry-bodier a:visited, 
+.bodier-projects .entry-footer a:link, 
+.bodier-projects .entry-footer a:visited {
+  text-decoration: underline;
+}
+
+.bodier-project .entry-bodier a, 
+.bodier-project .entry-footer a, 
+.bodier-project .entry-labels a, 
+.bodier-project .entry-videos a, 
+.bodier-project .entry-images a, 
+.bodier-project .entry-spotifies a, 
+.bodier-project .entry-videos a {
+  text-decoration: underline;
+}
+.bodier-project .entry-bodier a:link, 
+.bodier-project .entry-bodier a:visited, 
+.bodier-project .entry-footer a:link, 
+.bodier-project .entry-footer a:visited, 
+.bodier-project .entry-labels a:link, 
+.bodier-project .entry-labels a:visited, 
+.bodier-project .entry-videos a:link, 
+.bodier-project .entry-videos a:visited, 
+.bodier-project .entry-images a:link, 
+.bodier-project .entry-images a:visited, 
+.bodier-project .entry-spotifies a:link, 
+.bodier-project .entry-spotifies a:visited, 
+.bodier-project .entry-videos a:link, 
+.bodier-project .entry-videos a:visited {
+  text-decoration: underline;
+}
+
+.bodier-page .entry-bodier a, 
+.bodier-page .entry-footer a, 
+.bodier-page .entry-labels a, 
+.bodier-page .entry-images a {
+  text-decoration: underline;
+}
+.bodier-page .entry-bodier a:link, 
+.bodier-page .entry-bodier a:visited, 
+.bodier-page .entry-footer a:link, 
+.bodier-page .entry-footer a:visited, 
+.bodier-page .entry-labels a:link, 
+.bodier-page .entry-labels a:visited, 
+.bodier-page .entry-images a:link, 
+.bodier-page .entry-images a:visited {
+  text-decoration: underline;
+}
+
+.entry-header a {
+  text-decoration: none;
+}
+.entry-header a:link, 
+.entry-header a:visited {
+  text-decoration: none;
+}
+.entry-header a:hover, 
+.entry-header a:active {
+  text-decoration: none;
+}
+.entry-header a:focus {
+  text-decoration: none;
+}
+.entry-header a.current-parent, 
+.entry-header .current-parent a {
+  text-decoration: none;
+}
+.entry-header a.current, 
+.entry-header .current a {
+  text-decoration: none;
+}
+
+
+.menu-container-primary .menu ul li, 
+.entry-videos figure figcaption p, 
+.entry-images figure figcaption p, 
+.content-project .entry-labels .labels p, 
+.content-page .column .entry-footer p, 
+.content-page .column .entry-labels .labels p {
+/* #note -> Columns */
+/*   font-size: calc(100% * 0.7); */
+  font-size: 70%;
+  line-height: 1.15em;
+}
+
+.switch-state-position-0 .menu-container-primary .menu ul li:nth-child(1) a, 
+.switch-state-position-1 .menu-container-primary .menu ul li:nth-child(2) a, 
+.switch-state-position-2 .menu-container-primary .menu ul li:nth-child(3) a, 
+.switch-state-position-3 .menu-container-primary .menu ul li:nth-child(4) a, 
+.switch-state-position-4 .menu-container-primary .menu ul li:nth-child(1) a {
+/* #note -> Fallback */
+/*   font-size: calc(100% / 0.7); */
+  font-size: 142.857142%;
+  line-height: 1.15em;
+}
+.flag-zoetrope-true.switch-state-position-0 .menu-container-primary .menu ul li:nth-child(1) a, 
+.flag-zoetrope-true.switch-state-position-1 .menu-container-primary .menu ul li:nth-child(2) a, 
+.flag-zoetrope-true.switch-state-position-2 .menu-container-primary .menu ul li:nth-child(3) a, 
+.flag-zoetrope-true.switch-state-position-3 .menu-container-primary .menu ul li:nth-child(4) a, 
+.flag-zoetrope-true.switch-state-position-4 .menu-container-primary .menu ul li:nth-child(1) a {
+/* #note -> Fallback */
+/*   font-size: calc(100% * 1); */
+  font-size: 100%;
+  line-height: 1.15em;
+}
+
+
+.content-projects .column .entry-introduction p {
+/* #note -> Corresponding vertical gutters, bodier */
+  text-indent: calc(2 * 0.5em);
+}
+.content-projects .column .entry-introduction p:first-of-type {
+/* #note -> Corresponding vertical gutters, bodier */
+  text-indent: 0;
+}
+
+
+.content-project .entry-bodier p {
+/* #note -> Corresponding vertical gutters, bodier */
+  text-indent: calc(2 * 0.5em);
+}
+.content-project .entry-bodier p:first-of-type {
+/* #note -> Corresponding vertical gutters, bodier */
+  text-indent: 0;
+}
+
+
+.content-page .column .entry-bodier p {
+/* #note -> Corresponding vertical gutters, bodier */
+  text-indent: calc(2 * 0.5em);
+}
+.content-page .column .entry-bodier p:first-of-type {
+/* #note -> Corresponding vertical gutters, bodier */
+  text-indent: 0;
+}
+
+
+/* ! Interface *//*
+================================ */
+body, 
+input, 
+button, 
+select, 
+textarea {
+  text-rendering: optimizelegibility;
+}
+
+input, 
+button, 
+select, 
+textarea {
+  border-radius: 0;
+  appearance: none;
+}
+
+body, 
+input, 
+button, 
+select, 
+textarea {
+  -webkit-text-size-adjust: none;
+  -moz-text-size-adjust: none;
+  -o-text-size-adjust: none;
+  -ms-text-size-adjust: none;
+  text-size-adjust: none;
+}
+
+.menu-container-secondary .menu, 
+  .menu-container-secondary .menu ul, 
+    .menu-container-secondary .menu ul li, 
+.content-project .entry-header {
+  pointer-events: none;
+}
+.menu-container-secondary .menu ul li a {
+  pointer-events: auto;
+}
+
+/* ! Responsive *//*
+================================ */
+@media screen and (min-width: 1601px) {
+  body {
+    font-size: 2vw;
+  }
+}
+
+@media screen and (max-width: 1600px) {
+  body {
+    font-size: 2vw;
+  }
+}
+
+@media screen and (max-width: 1280px) {
+  body {
+    font-size: 2.25vw;
+  }
+}
+
+@media screen and (max-width: 800px) {
+  body {
+    font-size: 3vw;
+  }
+}
+
+@media screen and (max-width: 600px) {
+  body {
+    font-size: 4vw;
+  }
+/* #fix -> 2015-05-02 Remove single column design and add font-size changes. */
+/*   .content-projects .column { */
+/* #note -> Columns */
+/*     float: none; */
+/* #note -> Corresponding vertical gutters, bodier */
+/*     width: calc(100vw - 0.5em - 0.5em); */
+/*     overflow: hidden; */
+/*   } */
+/*   .content-projects .column.column-odd { */
+/* #note -> Columns */
+/*     display: none; */
+/*   } */
+/*   .content-projects .column.column-evenodd .entry-odd { */
+/* #note -> Columns */
+/*     display: block; */
+/*   } */
+
+/* #fix -> 2015-05-02 Remove single column design and add font-size changes. */
+  .content-projects .column .entry-introduction {
+/* #note -> Columns */
+/*     font-size: calc(100% * 0.7); */
+    font-size: 70%;
+    line-height: 1.15em;
+  }
+  body .content-projects .column .entry-introduction p.p-small {
+  /* #note -> Columns */
+    width: auto;
+/*     font-size: calc(100% / 0.7); */
+    font-size: 100%;
+    line-height: 1.15em;
+  }
+
+
+/* #fix -> 2015-05-02 Remove single column design and add font-size changes. */
+/*   .content-project .entry-images figure.half-width.half-first.half-next,  */
+/*   .content-project .entry-images figure.half-width.half-second.half-previous { */
+/* #note -> Columns */
+/*     float: none; */
+/* #note -> Corresponding vertical gutters, bodier */
+/*     width: calc(100vw - 0.5em - 0.5em - 0.5em - 0.5em); */
+/*     overflow: hidden; */
+/*   } */
+/*   .content-project .entry-images figure.half-width.half-first.half-next { */
+/* #note -> Columns */
+/*     clear: both; */
+/* #note -> Corresponding vertical gutters, bodier */
+/*     padding-right: 0; */
+/*   } */
+/*   .content-project .entry-images figure.half-width.half-second.half-previous { */
+/* #note -> Columns */
+/*     clear: both; */
+/* #note -> Corresponding vertical gutters, bodier */
+/*     padding-left: 0; */
+/*   } */
+/*   .content-project .entry-videos figure video,  */
+/*   .content-project .entry-videos figure figcaption { */
+/* #note -> Columns */
+/* #note -> Corresponding vertical gutters, bodier */
+/*     width: calc(100vw - 0.5em - 0.5em - 0.5em - 0.5em); */
+/*     height: auto; */
+/*   } */
+  /*
+  .content-project .entry-images figure img, 
+  .content-project .entry-images figure figcaption {
+  */
+/* #note -> Image dimensions (width, height, min-width, min-height, max-width, max-height) are set inline and can't be overridden.  */
+  /* } */
+/*   .content-project .entry-images figure.half-width.half-first.half-next img,  */
+/*   .content-project .entry-images figure.half-width.half-first.half-next figcaption { */
+/* #note -> Titles, videos, images, spotify */
+/*     margin-right: auto; */
+/*   } */
+/*   .content-project .entry-images figure.half-width.half-second.half-previous img,  */
+/*   .content-project .entry-images figure.half-width.half-second.half-previous figcaption { */
+/* #note -> Titles, videos, images, spotify */
+/*     margin-left: auto; */
+/*   } */
+  .content-project .entry-spotifies figure iframe {
+/* #note -> Corresponding vertical gutters, bodier */
+    width: calc(100vw - 0.5em - 0.5em - 0.5em - 0.5em);
+    height: 300px;
+  }
+  .content-project .entry-bodier {
+/* #note -> Columns */
+    float: none;
+    clear: both;
+/* #note -> Corresponding vertical gutters, bodier */
+    width: calc(100vw - 0.5em - 0.5em - 0.5em - 0.5em);
+    overflow: hidden;
+  }
+  .content-project .entry-labels {
+/* #note -> Columns */
+    float: none;
+    clear: both;
+/* #note -> Corresponding vertical gutters, bodier */
+    width: calc(50vw - 0.5em - 0.5em - 0.5em);
+    overflow: hidden;
+/* #note -> Corresponding horizontal spacing */
+    padding-top: 0;
+  }
+
+
+  .content-page .column {
+/* #note -> Columns */
+    float: none;
+/* #note -> Corresponding vertical gutters, bodier */
+    width: calc(100vw - 0.5em - 0.5em);
+    overflow: hidden;
+  }
+  .content-page .column.column-odd {
+/* #note -> Columns */
+    display: none;
+  }
+  .content-page .column .entry-footer {
+/* #note -> Columns */
+/* #note -> Corresponding vertical gutters, bodier */
+    width: calc(75vw - 0.5em - 0.5em - 0.5em);
+    overflow: hidden;
+/* #note -> Corresponding vertical gutters, bodier */
+    padding-top: 0;
+  }
+  .content-page .column.column-even .entry-footer, 
+  .content-page .column.column-even .entry-images {
+/* #note -> Columns */
+    display: block;
+  }
+  .content-page .column .entry-labels {
+/* #note -> Columns */
+/* #note -> Corresponding vertical gutters, bodier */
+    width: calc(100vw - 0.5em - 0.5em);
+    overflow: hidden;
+  }
+  .content-page .column .entry-labels .labels {
+/* #note -> Columns */
+    float: none;
+/* #note -> Corresponding vertical gutters, bodier */
+    width: calc(75vw - 0.5em - 0.5em - 0.5em);
+    overflow: hidden;
+  }
+  .content-page .column.column-even .entry-labels .labels-5, 
+  .content-page .column.column-even .entry-labels .labels-6 {
+/* #note -> Columns */
+    display: block;
+  }
+}
+
+
+@media screen and (max-width: 480px) {
+  body {
+    font-size: 5.5vw;
+  }
+}
+
+
+/* ! Print *//*
+================================ */
+/*
+@media print {
+}
+*/
+
+
+/* ! Utilities *//*
+================================ */
+
+/* Blocks, General
+-------------------------------- */
+.flag-blocks-true  p {                                               background-color: rgba(255, 255, 255, 0.5); }
+.flag-blocks-true  li {                                              background-color: rgba(255, 255, 255, 0.5); }
+.flag-blocks-true  li li {                                           background-color: transparent; }
+.flag-blocks-true  dt, .flag-blocks-true dd {                        background-color: rgba(255, 255, 255, 0.5); }
+.flag-blocks-true  address {                                         background-color: rgba(255, 255, 255, 0.5); }
+.flag-blocks-true  h1, .flag-blocks-true h2, .flag-blocks-true h3, 
+.flag-blocks-true  h4, .flag-blocks-true h5, .flag-blocks-true h6 {  background-color: rgba(255, 255, 255, 0.5); }
+.flag-blocks-true  form {                                            background-color: rgba(255, 255, 255, 0.5); }
+
+/* Blocks, Structure
+-------------------------------- */
+.flag-blocks-true  #container-main {                                 background-color: rgba(0, 0, 0, 0.1); }
+
+.flag-blocks-true    #header {                                       background-color: rgba(0, 0, 0, 0.1); }
+.flag-blocks-true      #branding {                                   background-color: rgba(127, 255, 255, 0.25); }
+.flag-blocks-true        #site-title {                               background-color: rgba(255, 127, 255, 0.25); }
+.flag-blocks-true        #site-description {                         background-color: rgba(255, 255, 127, 0.25); }
+.flag-blocks-true      #header .access {                             background-color: rgba(127, 255, 255, 0.25); }
+.flag-blocks-true        #header .access .assistive-text {           background-color: rgba(255, 127, 255, 0.25); }
+.flag-blocks-true        #header .access .menu {                     background-color: rgba(255, 127, 127, 0.25); }
+.flag-blocks-true        #header .access .menu:first-of-type {       background-color: rgba(255, 127, 127, 0.5); }
+.flag-blocks-true        #header .access .menu:last-of-type {        background-color: rgba(255, 127, 255, 0.5); }
+
+.flag-blocks-true    #loading {                                      background-color: rgba(0, 0, 0, 0.1); }
+.flag-blocks-true    .bodier {                                       background-color: rgba(0, 0, 0, 0.1); }
+.flag-blocks-true      .content {                                    background-color: rgba(0, 0, 0, 0.1); }
+.flag-blocks-true        .content .entry-first {                     background-color: rgba(255, 127, 127, 0.25); }
+.flag-blocks-true        .content .entry {                           background-color: rgba(0, 0, 0, 0.1); }
+.flag-blocks-true          .content .entry-container {               background-color: rgba(127, 255, 127, 0.25); }
+.flag-blocks-true            .content .entry .entry-header {         background-color: rgba(127, 127, 255, 0.25); }
+.flag-blocks-true            .content .entry .entry-bodier {         background-color: rgba(127, 255, 255, 0.25); }
+.flag-blocks-true            .content .entry .entry-footer {         background-color: rgba(255, 127, 255, 0.25); }
+.flag-blocks-true            .content .entry .entry-video {          background-color: rgba(255, 255, 127, 0.25); }
+.flag-blocks-true            .content .entry .entry-images {         background-color: rgba(127, 255, 255, 0.25); }
+
+.flag-blocks-true    #footer {                                       background-color: rgba(0, 0, 0, 0.1); }
+.flag-blocks-true      #footer .access {                             background-color: rgba(127, 255, 255, 0.25); }
+.flag-blocks-true        #footer .access .assistive-text {           background-color: rgba(255, 127, 255, 0.25); }
+.flag-blocks-true        #footer .access .menu {                     background-color: rgba(255, 255, 127, 0.25); }
+.flag-blocks-true      #colophon {                                   background-color: rgba(255, 127, 127, 0.25); }
+.flag-blocks-true        #content-colophon {                         background-color: rgba(127, 255, 127, 0.25); }
+.flag-blocks-true          #colophon .assistive-text {               background-color: rgba(127, 127, 255, 0.25); }
+.flag-blocks-true          #colophon .legal {                        background-color: rgba(127, 255, 255, 0.25); }
+.flag-blocks-true          #colophon .copyright-notice {             background-color: rgba(255, 127, 255, 0.25); }
+
+
+/* ! Index, Structure *//*
+================================ */
+
+/* Display & Visibility
+--------------------------------
+display
+flex
+visibility
+opacity
+ */
+
+/* Position
+--------------------------------
+position
+top
+right
+bottom
+left
+z-index
+clip
+ */
+
+/* Float & Clear
+--------------------------------
+float
+clear
+ */
+
+/* Width & Height
+--------------------------------
+width
+  min-width
+  max-width
+height
+  min-height
+  max-height
+overflow
+  overflow-x
+  overflow-y
+ */
+
+/* Margin
+--------------------------------
+margin
+  margin-top
+  margin-right
+  margin-bottom
+  margin-left
+ */
+
+/* Padding
+--------------------------------
+padding
+  padding-top
+  padding-right
+  padding-bottom
+  padding-left
+
+ */
+
+/* Text
+--------------------------------
+text-align
+vertical-align
+white-space
+direction
+unicode-bidi
+ */
+
+/* Table
+--------------------------------
+table-layout
+empty-cells
+border-spacing
+border-collapse
+caption-side
+ */
+
+
+/* ! Index, Manipulation *//*
+================================ */
+
+/* Animation
+--------------------------------
+will-change
+animation
+keyframes
+ */
+
+/* Transition
+--------------------------------
+will-change
+transition
+ */
+
+/* Transform
+--------------------------------
+will-change
+transform
+transform-origin
+transform-style
+backface-visibility
+perspective
+perspective-origin
+ */
+
+
+/* ! Index, Styling *//*
+================================ */
+
+/* Background
+--------------------------------
+background
+  background-color
+  background-image
+  background-repeat
+  background-attachment
+  background-position
+background-origin
+background-size
+background-clip
+ */
+
+/* Border
+--------------------------------
+border
+  border-top
+  border-right
+  border-bottom
+  border-left
+    border-width
+    border-style
+    border-color
+ */
+
+/* Font
+--------------------------------
+font
+  font-style
+  font-variant
+  font-weight
+  font-size
+  font-family
+font-size-adjust
+color
+text-decoration
+text-shadow
+text-transform
+text-stroke
+ */
+
+/* Text
+--------------------------------
+line-height
+word-spacing
+letter-spacing
+text-indent
+text-overflow
+font-stretch
+ */
+
+/* Media
+--------------------------------
+fill
+  fill-opacity
+  fill-rule
+stroke
+  stroke-opacity
+  stroke-width
+  stroke-linecap
+  stroke-dasharray
+filter
+ */
+
+/* List
+--------------------------------
+list-style
+  list-style-type
+  list-style-position
+  list-style-image
+marker-offset
+ */
+
+/* Generated
+--------------------------------
+content
+quotes
+counter-reset
+counter-increment
+ */
+
+
+/* ! Index, Interface *//*
+================================ */
+
+/* Miscellaneous
+--------------------------------
+border-radius
+outline
+  outline-color
+  outline-style
+  outline-width
+appearance
+text-rendering
+cursor
+pointer-events
+overflow-scrolling
+ */
+
+
+/* ! Index, Miscellaneous *//*
+================================ */
+
+/* Vendor Prefixed
+--------------------------------
+  -webkit-attribute: value;
+  -moz-attribute: value;
+  -o-attribute: value;
+  -ms-attribute: value;
+  attribute: value;
+*/
