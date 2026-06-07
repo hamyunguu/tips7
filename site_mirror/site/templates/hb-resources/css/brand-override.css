@@ -1,0 +1,29 @@
+/* TIPS brand overlay — injects the TIPS identity into florisschrama.nl's system
+   without changing layout/interaction. Loaded AFTER style.css. Easy to remove. */
+
+/* Wordmark: "TiPS" — serif T, italic serif i, bold sans PS (mirrors the TIPS logo).
+   Uses system serif (no extra font dependency); PS uses the site font 'HB Font'. */
+.tips-logo {
+  display: inline-block;
+  line-height: 1;
+  letter-spacing: 0.01em;
+}
+.tips-logo .t {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+}
+.tips-logo .i {
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-weight: 400;
+  margin: 0 0.02em;
+}
+.tips-logo .ps {
+  font-family: "HB Font", sans-serif;
+  font-weight: 700;
+}
+
+/* Keep the brand slogan line tidy in the header */
+#site-description .tips-slogan {
+  font-family: "HB Font", sans-serif;
+}

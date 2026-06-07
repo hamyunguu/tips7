@@ -1,0 +1,9 @@
+{
+  "name": "florisschrama-mirror",
+  "private": true,
+  "version": "0.1.0",
+  "description": "florisschrama.nl (Floris Schrama portfolio) · 정확 재현. Phase 1: 홈 정적 미러, Phase 2: 클린 재구현.",
+  "scripts": {
+    "serve": "python3 -m http.server 5191 --directory site_mirror"
+  }
+}
